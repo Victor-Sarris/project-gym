@@ -40,7 +40,7 @@ class ExerciseLibraryView(APIView):
 
 class WeeklyPlanningView(APIView):
     def get(self, request):
-        planned = PlannedExercise.objects.filter(user=request.user).select_related('exercise').order_by('order')
+        planned = PlannedExercise.objects.filter(user=request.user).select_related('exercise').order_by('order', 'id')
 
         response_data = []
         for i in range(7):
@@ -74,14 +74,36 @@ class ManageExerciseView(APIView):
 
 
 class MoveExerciseView(APIView):
+    """Move o exercício para outro dia (vai para o fim da lista) e/ou para outra posição no dia.
+
+    Corpo: {"day_of_week": 0-6} e/ou {"position": 0..n} (posição dentro do dia, começando em 0).
+    """
+
     def post(self, request, pk):
         exercise = get_object_or_404(PlannedExercise, pk=pk, user=request.user)
-        if request.data.get('day_of_week') is None:
-            return Response({"error": "day_of_week é obrigatório."}, status=status.HTTP_400_BAD_REQUEST)
-        new_day = day_field.run_validation(request.data.get('day_of_week'))
+        day = request.data.get('day_of_week')
+        position = request.data.get('position')
+        if day is None and position is None:
+            return Response({"error": "Informe day_of_week ou position."}, status=status.HTTP_400_BAD_REQUEST)
 
-        if new_day != exercise.day_of_week:
-            exercise.order = next_order(request.user, new_day)
-            exercise.day_of_week = new_day
-            exercise.save()
+        if day is not None:
+            new_day = day_field.run_validation(day)
+            if new_day != exercise.day_of_week:
+                exercise.order = next_order(request.user, new_day)
+                exercise.day_of_week = new_day
+                exercise.save()
+
+        if position is not None:
+            position = serializers.IntegerField(min_value=0).run_validation(position)
+            siblings = list(
+                PlannedExercise.objects.filter(user=request.user, day_of_week=exercise.day_of_week)
+                .exclude(pk=exercise.pk).order_by('order', 'id')
+            )
+            siblings.insert(min(position, len(siblings)), exercise)
+            for index, item in enumerate(siblings):
+                if item.order != index:
+                    item.order = index
+                    item.save(update_fields=['order'])
+
+        exercise.refresh_from_db()
         return Response(PlannedExerciseSerializer(exercise, context={'request': request}).data)

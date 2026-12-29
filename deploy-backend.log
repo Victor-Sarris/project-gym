@@ -1,0 +1,81 @@
+Vercel CLI 69.10.0
+Deploying project-gym-api
+Uploading [--------------------] (0.0B/8.8MB)
+Uploading [=====---------------] (2.2MB/8.8MB)
+Uploading [==========----------] (4.4MB/8.8MB)
+Uploading [===============-----] (6.6MB/8.8MB)
+Uploading [====================] (8.8MB/8.8MB)
+  Inspect         https://vercel.com/saas2026/project-gym-api/EfXv58hx6ZWXa7tfQN2RLFeXtPmr
+  Production      https://project-gym-mga08nnfd-saas2026.vercel.app
+https://project-gym-mga08nnfd-saas2026.vercel.appBuilding…
+Building…
+Running build in Washington, D.C., USA (East) – iad1
+Build machine configuration: 2 cores, 8 GB
+Retrieving list of deployment files...
+Previous build caches not available.
+Downloading 205 deployment files...
+Downloaded 205 deployment files: 505.000ms
+Running "vercel build"
+Vercel CLI 69.10.0
+No Python version specified in .python-version, pyproject.toml, or Pipfile.lock. Using python version: 3.12
+No usable Python version is pinned, so Vercel is using Python 3.12, its current default. The default will change in the future. We recommend pinning your preferred Python version in a .python-version file. https://vercel.link/python-version
+Using uv 0.13.9 (x86_64-unknown-linux-gnu)
+Creating virtual environment at "/vercel/build/.vercel/python/.venv"...
+Installing required dependencies from requirements.txt...
+Running "python vercel_build.py"
+Operations to perform:
+Apply all migrations: accounts, admin, auth, contenttypes, exercises, planning, sessions, tracking
+Running migrations:
+Applying contenttypes.0001_initial... OK
+Applying contenttypes.0002_remove_content_type_name... OK
+Applying auth.0001_initial... OK
+Applying auth.0002_alter_permission_name_max_length... OK
+Applying auth.0003_alter_user_email_max_length... OK
+Applying auth.0004_alter_user_username_opts... OK
+Applying auth.0005_alter_user_last_login_null... OK
+Applying auth.0006_require_contenttypes_0002... OK
+Applying auth.0007_alter_validators_add_error_messages... OK
+Applying auth.0008_alter_user_username_max_length... OK
+Applying auth.0009_alter_user_last_name_max_length... OK
+Applying auth.0010_alter_group_name_max_length... OK
+Applying auth.0011_update_proxy_permissions... OK
+Applying auth.0012_alter_user_first_name_max_length... OK
+Applying accounts.0001_initial... OK
+Applying accounts.0002_remove_user_name_user_height_alter_user_age_and_more... OK
+Applying accounts.0003_alter_user_height_alter_user_weight... OK
+Applying accounts.0004_user_avatar_user_sex... OK
+Applying accounts.0005_avatar_url_length... OK
+Applying admin.0001_initial... OK
+Applying admin.0002_logentry_remove_auto_add... OK
+Applying admin.0003_logentry_add_action_flag_choices... OK
+Applying exercises.0001_initial... OK
+Applying exercises.0002_exercise_is_active... OK
+Applying exercises.0003_alter_exercise_primary_muscle... OK
+Applying exercises.0004_normalize_muscle_names... OK
+Applying exercises.0005_biblioteca... OK
+Applying planning.0001_initial... OK
+Applying planning.0002_remove_plannedexercise_weight_and_more... OK
+Applying sessions.0001_initial... OK
+Applying tracking.0001_initial... OK
+Applying tracking.0002_workoutrecord_duration_minutes... OK
+Banco vazio: importando dados-iniciais.json...
+Installed 135 object(s) from 1 fixture(s)
+Biblioteca: 125 exercícios (0 novos, 0 atualizados).
+Django 6.1.3 detected
+Running collectstatic...
+Compiling Python bytecode...
+Build Completed in /vercel/output [11s]
+Deploying outputs...
+[2K[1A[2K[G  Production      https://project-gym-mga08nnfd-saas2026.vercel.app
+Completing…
+▲ Aliased         https://project-gym-api.vercel.app
+
+✓ Ready in 28s
+
+Next steps:
+- Check the production response:
+  vercel curl https://project-gym-api.vercel.app
+- View build logs:
+  vercel inspect project-gym-mga08nnfd-saas2026.vercel.app --logs
+- Create a new deployment from the same source:
+  vercel redeploy project-gym-mga08nnfd-saas2026.vercel.app

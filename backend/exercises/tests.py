@@ -85,3 +85,33 @@ class LibraryTests(TestCase):
         self.assertEqual(res.data['category'], 'Composto')
         week = client.get('/api/v1/planning/weekly/').data
         self.assertEqual(week[1]['exercises'][0]['secondary_muscles'], ['Tríceps', 'Ombros'])
+
+    def test_reorder_and_move_between_days(self):
+        load_library()
+        user = User.objects.create_user(username='u@example.com', password='treino-forte-2026')
+        client = APIClient()
+        client.force_authenticate(user)
+        ids = []
+        for slug in ['bench-press', 'dumbbell-flys', 'cable-crossover']:
+            ex = Exercise.objects.get(source_id=slug)
+            res = client.post('/api/v1/planning/exercises/', {
+                'exercise': ex.id, 'day_of_week': 0, 'sets': 3, 'reps': '10',
+            }, format='json')
+            ids.append(res.data['id'])
+
+        def day_names(day):
+            return [e['name'] for e in client.get('/api/v1/planning/weekly/').data[day]['exercises']]
+
+        # último vai para o topo
+        res = client.post(f'/api/v1/planning/exercises/{ids[2]}/move/', {'position': 0}, format='json')
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(day_names(0), ['Crossover na polia', 'Supino reto com barra', 'Crucifixo reto com halteres'])
+        # posição maior que a lista vai para o fim
+        client.post(f'/api/v1/planning/exercises/{ids[2]}/move/', {'position': 99}, format='json')
+        self.assertEqual(day_names(0)[-1], 'Crossover na polia')
+        # outro dia
+        client.post(f'/api/v1/planning/exercises/{ids[0]}/move/', {'day_of_week': 2}, format='json')
+        self.assertEqual(day_names(2), ['Supino reto com barra'])
+        self.assertEqual(len(day_names(0)), 2)
+        self.assertEqual(client.post(f'/api/v1/planning/exercises/{ids[1]}/move/', {}, format='json').status_code, 400)
+        self.assertEqual(client.post(f'/api/v1/planning/exercises/{ids[1]}/move/', {'position': -1}, format='json').status_code, 400)

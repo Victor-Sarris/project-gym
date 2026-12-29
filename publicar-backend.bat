@@ -20,16 +20,17 @@ call %VC% env list --environment production > "%ENVLIST%" 2>&1
 
 echo.
 echo === [3/6] Chave secreta do Django ===
-findstr /C:"DJANGO_SECRET_KEY" "%ENVLIST%" >nul
-if errorlevel 1 (
-  ".venv\Scripts\python.exe" -c "import secrets; print(secrets.token_urlsafe(50))" > "%TEMP%\pg-secret.txt" || goto :erro
-  call %VC% env add DJANGO_SECRET_KEY --environment production --sensitive < "%TEMP%\pg-secret.txt"
-  set "RC=%errorlevel%"
-  del "%TEMP%\pg-secret.txt"
-  if not "%RC%"=="0" goto :erro
-) else (
-  echo Ja existe.
-)
+rem Sem parenteses aqui: dentro de ( ) o %errorlevel% seria lido antes do comando rodar
+findstr /C:"DJANGO_SECRET_KEY" "%ENVLIST%" >nul && goto :segredo_existe
+".venv\Scripts\python.exe" -c "import secrets; print(secrets.token_urlsafe(50))" > "%TEMP%\pg-secret.txt" || goto :erro
+call %VC% env add DJANGO_SECRET_KEY --environment production --sensitive < "%TEMP%\pg-secret.txt"
+set "RC=%errorlevel%"
+del "%TEMP%\pg-secret.txt"
+if not "%RC%"=="0" goto :erro
+goto :segredo_fim
+:segredo_existe
+echo Ja existe.
+:segredo_fim
 
 echo.
 echo === [4/6] Banco de dados Postgres (Neon, plano gratis) ===

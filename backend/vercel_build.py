@@ -29,5 +29,7 @@ else:
         call_command('loaddata', str(initial))
     elif initial.exists():
         print('O banco já tem dados: dados-iniciais.json foi ignorado.')
+    # Não deixa a cópia dos dados (com e-mails e senhas criptografadas) dentro da função publicada
+    initial.unlink(missing_ok=True)
 
     call_command('carregar_biblioteca')
