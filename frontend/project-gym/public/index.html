@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="%LANG_ISO_CODE%">
+  <head>
+    <meta charset="utf-8" />
+    <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
+    <!-- viewport-fit=cover: o app usa a tela toda e as áreas seguras (entalhe, barra de gestos) -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>%WEB_TITLE%</title>
+    <meta name="description" content="Monte seu treino, registre cada dia e veja seus músculos no mapa." />
+
+    <!-- App instalável (tela inicial do celular) -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#101010" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Project Gym" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+
+    <style id="expo-reset">
+      html,
+      body {
+        height: 100%;
+        /* dvh acompanha a barra do navegador que aparece e some no celular */
+        height: 100dvh;
+        background-color: #101010;
+        color-scheme: dark;
+      }
+      body {
+        margin: 0;
+        overflow: hidden;
+        /* sem "puxar para atualizar" do navegador nem efeito elástico fora do app */
+        overscroll-behavior: none;
+        -webkit-tap-highlight-color: transparent;
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
+        -webkit-font-smoothing: antialiased;
+      }
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+      /* Jeito de app: segurar o dedo num botão não seleciona o texto nem abre menu */
+      body {
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-touch-callout: none;
+      }
+      input,
+      textarea {
+        -webkit-user-select: text;
+        user-select: text;
+      }
+      /* Toque mais rápido (sem esperar duplo toque para zoom) nos botões */
+      [role="button"],
+      [role="tab"],
+      button,
+      a {
+        touch-action: manipulation;
+      }
+    </style>
+  </head>
+
+  <body>
+    <noscript>Ative o JavaScript para usar o Project Gym.</noscript>
+    <div id="root"></div>
+  </body>
+</html>
