@@ -1,0 +1,1950 @@
+{
+ "versao": 1,
+ "fonte": "Ilustrações e instruções adaptadas do Everkinetic (https://github.com/everkinetic/data), criado por Greg Priday, licença CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Modificações: instruções traduzidas e resumidas para o português; desenhos convertidos em GIF animado com cores invertidas. Este arquivo e os GIFs são distribuídos sob a mesma licença.",
+ "exercicios": [
+  {
+   "id": "bench-press",
+   "nome": "Supino reto com barra",
+   "grupo": "Peito",
+   "secundarios": [
+    "Tríceps",
+    "Ombros"
+   ],
+   "equipamento": "Barra",
+   "categoria": "Composto",
+   "passos": [
+    "Deite no banco reto com os pés apoiados no chão e as costas encostadas no banco.",
+    "Segure a barra um pouco mais aberto que a largura dos ombros.",
+    "Tire a barra do suporte e posicione-a acima do meio do peito, com os braços estendidos.",
+    "Desça a barra com controle até encostar de leve no peito.",
+    "Empurre de volta até estender os braços."
+   ]
+  },
+  {
+   "id": "incline-bench-press",
+   "nome": "Supino inclinado com barra",
+   "grupo": "Peito",
+   "secundarios": [
+    "Ombros",
+    "Tríceps"
+   ],
+   "equipamento": "Barra",
+   "categoria": "Isolado",
+   "passos": [
+    "Deite no banco inclinado (cerca de 45°) com os pés firmes no chão.",
+    "Segure a barra um pouco mais aberto que a largura dos ombros.",
+    "Tire a barra do suporte e posicione-a acima da parte alta do peito.",
+    "Desça com controle até encostar de leve no peito.",
+    "Empurre a barra para cima até estender os braços."
+   ]
+  },
+  {
+   "id": "decline-barbell-bench-press",
+   "nome": "Supino declinado com barra",
+   "grupo": "Peito",
+   "secundarios": [
+    "Tríceps"
+   ],
+   "equipamento": "Barra",
+   "categoria": "Isolado",
+   "passos": [
+    "Deite no banco declinado, com a cabeça mais baixa que os pés e as pernas presas no apoio.",
+    "Segure a barra um pouco mais aberto que os ombros.",
+    "Desça a barra com controle até a parte baixa do peito.",
+    "Empurre de volta até estender os braços."
+   ]
+  },
+  {
+   "id": "smith-machine-bench-press",
+   "nome": "Supino reto no Smith",
+   "grupo": "Peito",
+   "secundarios": [
+    "Tríceps",
+    "Ombros"
+   ],
+   "equipamento": "Smith",
+   "categoria": "Isolado",
+   "passos": [
+    "Coloque um banco reto no Smith, com a barra alinhada ao meio do peito.",
+    "Deite e segure a barra na largura dos ombros.",
+    "Destrave a barra e desça devagar até o peito.",
+    "Estenda os braços para subir a barra e repita."
+   ]
+  },
+  {
+   "id": "bench-press-dumbbell",
+   "nome": "Supino reto com halteres",
+   "grupo": "Peito",
+   "secundarios": [
+    "Tríceps",
+    "Ombros"
+   ],
+   "equipamento": "Halteres",
+   "categoria": "Isolado",
+   "passos": [
+    "Deite no banco reto com um halter em cada mão e os pés firmes no chão.",
+    "Estenda os braços acima do peito, com as palmas viradas para os pés.",
+    "Desça os halteres dobrando os cotovelos até os braços ficarem paralelos ao chão.",
+    "Empurre de volta à posição inicial com controle."
+   ]
+  },
+  {
+   "id": "dumbbell-incline-bench-press",
+   "nome": "Supino inclinado com halteres",
+   "grupo": "Peito",
+   "secundarios": [
+    "Ombros",
+    "Tríceps"
+   ],
+   "equipamento": "Halteres",
+   "categoria": "Isolado",
+   "passos": [
+    "Deite no banco inclinado (cerca de 45°) com um halter em cada mão, na altura dos ombros.",
+    "Mantenha os cotovelos apontados para baixo e abertos.",
+    "Empurre os halteres para cima, aproximando-os acima do peito.",
+    "Desça devagar até a posição inicial."
+   ]
+  },
+  {
+   "id": "decline-dumbbell-bench-press",
+   "nome": "Supino declinado com halteres",
+   "grupo": "Peito",
+   "secundarios": [
+    "Tríceps"
+   ],
+   "equipamento": "Halteres",
+   "categoria": "Isolado",
+   "passos": [
+    "Deite no banco declinado, com a cabeça mais baixa que os pés, segurando um halter em cada mão.",
+    "Estenda os braços acima do peito.",
+    "Desça os halteres com controle até os lados da parte baixa do peito.",
+    "Empurre de volta à posição inicial."
+   ]
+  },
+  {
+   "id": "machine-bench-press",
+   "nome": "Supino na máquina",
+   "grupo": "Peito",
+   "secundarios": [
+    "Tríceps",
+    "Ombros"
+   ],
+   "equipamento": "Máquina",
+   "categoria": "Isolado",
+   "passos": [
+    "Ajuste o banco para que as alças fiquem na altura do peito.",
+    "Segure as alças com as costas apoiadas no encosto.",
+    "Empurre até estender os braços, sem travar os cotovelos.",
+    "Pause um instante e volte devagar."
+   ]
+  },
+  {
+   "id": "dumbbell-flys",
+   "nome": "Crucifixo reto com halteres",
+   "grupo": "Peito",
+   "secundarios": [
+    "Ombros"
+   ],
+   "equipamento": "Halteres",
+   "categoria": "Isolado",
+   "passos": [
+    "Deite no banco reto com um halter em cada mão e os pés no chão.",
+    "Estenda os braços acima do peito, com os cotovelos levemente flexionados.",
+    "Abra os braços em arco, descendo os halteres para os lados até sentir o peito alongar.",
+    "Volte pelo mesmo arco até juntar os halteres acima do peito."
+   ]
+  },
+  {
+   "id": "incline-dumbbell-flys",
+   "nome": "Crucifixo inclinado com halteres",
+   "grupo": "Peito",
+   "secundarios": [
+    "Ombros"
+   ],
+   "equipamento": "Halteres",
+   "categoria": "Isolado",
+   "passos": [
+    "Deite no banco inclinado (cerca de 45°) com um halter em cada mão.",
+    "Estenda os braços acima do peito, com as palmas uma de frente para a outra.",
+    "Com os cotovelos levemente flexionados, abra os braços em arco para os lados.",
+    "Volte devagar pelo mesmo arco."
+   ]
+  },
+  {
+   "id": "cable-crossover",
+   "nome": "Crossover na polia",
+   "grupo": "Peito",
+   "secundarios": [
+    "Ombros"
+   ],
+   "equipamento": "Polia",
+   "categoria": "Isolado",
+   "passos": [
+    "Regule as polias na altura dos ombros e segure uma alça em cada mão.",
+    "Fique entre as polias, com um pé um pouco à frente do outro e o tronco levemente inclinado.",
+    "Com os cotovelos levemente flexionados, traga as mãos para a frente e para baixo até se encontrarem na frente do peito.",
+    "Segure um instante e volte devagar."
+   ]
+  },
+  {
+   "id": "incline-cable-flys",
+   "nome": "Crucifixo inclinado na polia",
+   "grupo": "Peito",
+   "secundarios": [
+    "Ombros"
+   ],
+   "equipamento": "Polia",
+   "categoria": "Isolado",
+   "passos": [
+    "Coloque um banco inclinado (cerca de 45°) entre duas polias baixas.",
+    "Deite e segure uma alça em cada mão, com as palmas para cima.",
+    "Com os cotovelos levemente flexionados, traga as alças em arco até se encontrarem acima do peito.",
+    "Segure um instante e desça devagar pelo mesmo arco."
+   ]
+  },
+  {
+   "id": "butterfly-machine",
+   "nome": "Voador (peck deck)",
+   "grupo": "Peito",
+   "secundarios": [],
+   "equipamento": "Máquina",
+   "categoria": "Isolado",
+   "passos": [
+    "Ajuste o banco para que as almofadas fiquem na altura do peito.",
+    "Sente com as costas apoiadas e encaixe os antebraços nas almofadas.",
+    "Junte as almofadas à frente do corpo, contraindo o peito.",
+    "Volte devagar até sentir o peito alongar."
+   ]
+  },
+  {
+   "id": "push-ups",
+   "nome": "Flexão de braço",
+   "grupo": "Peito",
+   "secundarios": [
+    "Tríceps",
+    "Ombros",
+    "Abdômen"
+   ],
+   "equipamento": "Peso corporal",
+   "categoria": "Isolado",
+   "passos": [
+    "Apoie as mãos no chão um pouco mais abertas que os ombros e as pontas dos pés atrás.",
+    "Contraia o abdômen e mantenha o corpo reto da cabeça aos calcanhares.",
+    "Desça o corpo dobrando os cotovelos até o peito quase tocar o chão.",
+    "Empurre o chão até estender os braços."
+   ]
+  },
+  {
+   "id": "chest-dips",
+   "nome": "Mergulho nas paralelas (peito)",
+   "grupo": "Peito",
+   "secundarios": [
+    "Tríceps",
+    "Ombros"
+   ],
+   "equipamento": "Peso corporal",
+   "categoria": "Isolado",
+   "passos": [
+    "Segure as barras paralelas e suba até estender os braços.",
+    "Incline o tronco à frente.",
+    "Desça dobrando os cotovelos até sentir o peito alongar.",
+    "Empurre de volta até estender os braços."
+   ]
+  },
+  {
+   "id": "straight-arm-dumbbell-pullover",
+   "nome": "Pullover com halter",
+   "grupo": "Peito",
+   "secundarios": [
+    "Costas",
+    "Tríceps"
+   ],
+   "equipamento": "Halteres",
+   "categoria": "Isolado",
+   "passos": [
+    "Deite no banco reto com os pés no chão, segurando um halter com as duas mãos acima do peito.",
+    "Com os braços quase estendidos, leve o halter em arco para trás da cabeça, até onde for confortável.",
+    "Volte pelo mesmo arco até acima do peito."
+   ]
+  },
+  {
+   "id": "pull-ups",
+   "nome": "Barra fixa pronada",
+   "grupo": "Costas",
+   "secundarios": [
+    "Bíceps",
+    "Antebraço"
+   ],
+   "equipamento": "Peso corporal",
+   "categoria": "Isolado",
+   "passos": [
+    "Segure a barra com as palmas para a frente, um pouco mais aberto que os ombros.",
+    "Pendure-se com os braços estendidos, peito aberto e ombros para baixo.",
+    "Puxe o corpo até a barra chegar perto do alto do peito, levando os cotovelos para baixo e para trás.",
+    "Desça devagar até estender os braços."
+   ]
+  },
+  {
+   "id": "chin-ups",
+   "nome": "Barra fixa supinada",
+   "grupo": "Costas",
+   "secundarios": [
+    "Bíceps"
+   ],
+   "equipamento": "Peso corporal",
+   "categoria": "Isolado",
+   "passos": [
+    "Segure a barra com as palmas viradas para você, na largura dos ombros.",
+    "Pendure-se com os braços estendidos.",
+    "Puxe o corpo até o queixo passar da barra.",
+    "Desça devagar até estender os braços."
+   ]
+  },
+  {
+   "id": "narrow-parallel-grip-chin-ups",
+   "nome": "Barra fixa com pegada neutra",
+   "grupo": "Costas",
+   "secundarios": [
+    "Bíceps"
+   ],
+   "equipamento": "Peso corporal",
+   "categoria": "Isolado",
+   "passos": [
+    "Segure as pegadas paralelas, com as palmas viradas uma para a outra.",
+    "Pendure-se com os braços estendidos.",
+    "Puxe o corpo até o queixo passar das mãos.",
+    "Desça com controle até estender os braços."
+   ]
+  },
+  {
+   "id": "wide-grip-lat-pull-down",
+   "nome": "Puxada frontal aberta",
+   "grupo": "Costas",
+   "secundarios": [
+    "Bíceps"
+   ],
+   "equipamento": "Polia",
+   "categoria": "Isolado",
+   "passos": [
+    "Sente na máquina com a barra larga e prenda as coxas no apoio.",
+    "Segure a barra bem aberta, com as palmas para a frente.",
+    "Com o abdômen firme e as costas retas, puxe a barra até a parte alta do peito.",
+    "Pause e volte devagar até estender os braços."
+   ]
+  },
+  {
+   "id": "underhand-pull-down",
+   "nome": "Puxada supinada",
+   "grupo": "Costas",
+   "secundarios": [
+    "Bíceps"
+   ],
+   "equipamento": "Polia",
+   "categoria": "Isolado",
+   "passos": [
+    "Sente na máquina e segure a barra com as palmas viradas para você, na largura dos ombros.",
+    "Com o tronco ereto, puxe a barra até a parte alta do peito, mantendo os cotovelos perto do corpo.",
+    "Volte devagar até estender os braços."
+   ]
+  },
+  {
+   "id": "v-bar-pull-down",
+   "nome": "Puxada com triângulo",
+   "grupo": "Costas",
+   "secundarios": [
+    "Bíceps"
+   ],
+   "equipamento": "Polia",
+   "categoria": "Isolado",
+   "passos": [
+    "Prenda o triângulo na polia alta e sente na máquina.",
+    "Segure o triângulo com as palmas viradas uma para a outra.",
+    "Puxe até a parte alta do peito, levando os cotovelos para baixo.",
+    "Pause e volte devagar."
+   ]
+  },
+  {
+   "id": "straight-arm-push-down",
+   "nome": "Pulldown com braços estendidos",
+   "grupo": "Costas",
+   "secundarios": [
+    "Tríceps"
+   ],
+   "equipamento": "Polia",
+   "categoria": "Isolado",
+   "passos": [
+    "De pé, de frente para a polia alta, segure a barra com as mãos afastadas.",
+    "Mantenha o abdômen firme e os cotovelos levemente flexionados.",
+    "Com os braços quase estendidos, puxe a barra em arco até as coxas.",
+    "Volte devagar até a altura dos olhos."
+   ]
+  },
+  {
+   "id": "seated-cable-rows",
+   "nome": "Remada baixa na polia",
+   "grupo": "Costas",
+   "secundarios": [
+    "Bíceps",
+    "Ombros"
+   ],
+   "equipamento": "Polia",
+   "categoria": "Composto",
+   "passos": [
+    "Sente na máquina com os pés no apoio e os joelhos levemente flexionados.",
+    "Segure a alça com o tronco ereto e o abdômen firme.",
+    "Puxe a alça até o abdômen, mantendo os cotovelos perto do corpo e juntando as escápulas.",
+    "Volte devagar até estender os braços, sem curvar as costas."
+   ]
+  },
+  {
+   "id": "reverse-grips-bent-over-barbell-rows",
+   "nome": "Remada curvada supinada",
+   "grupo": "Costas",
+   "secundarios": [
+    "Bíceps",
+    "Lombar"
+   ],
+   "equipamento": "Barra",
+   "categoria": "Isolado",
+   "passos": [
+    "Segure a barra com as palmas para cima, na largura dos ombros.",
+    "Incline o tronco à frente com os joelhos levemente flexionados e as costas retas.",
+    "Puxe a barra até o abdômen, com os cotovelos perto do corpo.",
+    "Pause e desça com controle."
+   ]
+  },
+  {
+   "id": "body-row",
+   "nome": "Remada invertida",
+   "grupo": "Costas",
+   "secundarios": [
+    "Bíceps",
+    "Abdômen"
+   ],
+   "equipamento": "Peso corporal",
+   "categoria": "Composto",
+   "passos": [
+    "Deite embaixo de uma barra baixa (ou no Smith) e segure-a com os braços estendidos.",
+    "Mantenha o corpo reto, com os calcanhares no chão e o abdômen firme.",
+    "Puxe o corpo até o peito chegar perto da barra.",
+    "Desça devagar até estender os braços."
+   ]
+  },
+  {
+   "id": "barbell-shoulder-press",
+   "nome": "Desenvolvimento com barra",
+   "grupo": "Ombros",
+   "secundarios": [
+    "Tríceps",
+    "Trapézio"
+   ],
+   "equipamento": "Barra",
+   "categoria": "Isolado",
+   "passos": [
+    "Sente no banco com suporte e segure a barra um pouco mais aberto que os ombros.",
+    "Tire a barra do suporte e posicione-a na altura dos ombros.",
+    "Empurre a barra acima da cabeça até estender os braços.",
+    "Desça com controle até a altura dos ombros."
+   ]
+  },
+  {
+   "id": "seated-military-press",
+   "nome": "Desenvolvimento militar sentado",
+   "grupo": "Ombros",
+   "secundarios": [
+    "Tríceps"
+   ],
+   "equipamento": "Barra",
+   "categoria": "Isolado",
+   "passos": [
+    "Sente com as costas retas e o abdômen firme.",
+    "Segure a barra na largura dos ombros, com as palmas para a frente, na frente do rosto.",
+    "Empurre para cima sem travar os cotovelos.",
+    "Pause no alto e desça com controle."
+   ]
+  },
+  {
+   "id": "dumbbell-shoulder-press",
+   "nome": "Desenvolvimento com halteres",
+   "grupo": "Ombros",
+   "secundarios": [
+    "Tríceps"
+   ],
+   "equipamento": "Halteres",
+   "categoria": "Isolado",
+   "passos": [
+    "Sente no banco com um halter em cada mão, na altura dos ombros, palmas para a frente.",
+    "Empurre os halteres acima da cabeça, aproximando-os no alto.",
+    "Pause e desça com controle até a altura dos ombros."
+   ]
+  },
+  {
+   "id": "arnold-press",
+   "nome": "Desenvolvimento Arnold",
+   "grupo": "Ombros",
+   "secundarios": [
+    "Tríceps"
+   ],
+   "equipamento": "Halteres",
+   "categoria": "Isolado",
+   "passos": [
+    "Sente com um halter em cada mão na altura dos ombros, palmas viradas para você.",
+    "Suba os halteres girando os punhos, para que as palmas terminem viradas para a frente.",
+    "Pare um pouco antes de travar os cotovelos.",
+    "Desça fazendo o giro inverso até a posição inicial."
+   ]
+  },
+  {
+   "id": "seated-shoulder-press-machine",
+   "nome": "Desenvolvimento na máquina",
+   "grupo": "Ombros",
+   "secundarios": [
+    "Tríceps"
+   ],
+   "equipamento": "Máquina",
+   "categoria": "Isolado",
+   "passos": [
+    "Sente com as costas apoiadas e o abdômen firme.",
+    "Segure as alças na altura dos ombros.",
+    "Empurre para cima sem travar os cotovelos.",
+    "Pause no alto e desça com controle."
+   ]
+  },
+  {
+   "id": "lateral-dumbbell-raises",
+   "nome": "Elevação lateral com halteres",
+   "grupo": "Ombros",
+   "secundarios": [
+    "Trapézio"
+   ],
+   "equipamento": "Halteres",
+   "categoria": "Isolado",
+   "passos": [
+    "De pé, segure um halter em cada mão ao lado do corpo.",
+    "Com os joelhos levemente flexionados e os cotovelos um pouco dobrados, eleve os braços para os lados.",
+    "Suba até a altura dos ombros, com as palmas para baixo.",
+    "Segure um instante e desça devagar."
+   ]
+  },
+  {
+   "id": "front-raises",
+   "nome": "Elevação frontal com halteres",
+   "grupo": "Ombros",
+   "secundarios": [
+    "Peito"
+   ],
+   "equipamento": "Halteres",
+   "categoria": "Isolado",
+   "passos": [
+    "De pé, segure um halter em cada mão na frente das coxas, palmas para baixo.",
+    "Eleve um braço à frente, quase estendido, até a altura do ombro.",
+    "Pause e desça com controle.",
+    "Repita com o outro braço, alternando."
+   ]
+  },
+  {
+   "id": "front-barbell-raises",
+   "nome": "Elevação frontal com barra",
+   "grupo": "Ombros",
+   "secundarios": [
+    "Peito"
+   ],
+   "equipamento": "Barra",
+   "categoria": "Isolado",
+   "passos": [
+    "De pé, segure a barra na frente das coxas com as palmas para baixo.",
+    "Com os braços quase estendidos, eleve a barra à frente até a altura dos ombros.",
+    "Segure um instante e desça devagar."
+   ]
+  },
+  {
+   "id": "front-cable-raises",
+   "nome": "Elevação frontal na polia",
+   "grupo": "Ombros",
+   "secundarios": [
+    "Peito"
+   ],
+   "equipamento": "Polia",
+   "categoria": "Isolado",
+   "passos": [
+    "Regule a polia no ponto mais baixo e fique de costas para ela.",
+    "Segure a alça com uma das mãos, palma para baixo, na frente da coxa.",
+    "Eleve o braço quase estendido à frente até a altura do ombro.",
+    "Desça devagar e troque de braço."
+   ]
+  },
+  {
+   "id": "lying-rear-lateral-raise",
+   "nome": "Crucifixo inverso deitado",
+   "grupo": "Ombros",
+   "secundarios": [
+    "Costas",
+    "Trapézio"
+   ],
+   "equipamento": "Halteres",
+   "categoria": "Isolado",
+   "passos": [
+    "Deite de bruços num banco alto, com um halter em cada mão e os braços pendurados.",
+    "Com os cotovelos levemente flexionados, abra os braços para os lados.",
+    "Suba até a altura dos ombros, juntando as escápulas.",
+    "Desça com controle."
+   ]
+  },
+  {
+   "id": "bent-over-lateral-cable-raises",
+   "nome": "Crucifixo inverso na polia",
+   "grupo": "Ombros",
+   "secundarios": [
+    "Costas",
+    "Trapézio"
+   ],
+   "equipamento": "Polia",
+   "categoria": "Isolado",
+   "passos": [
+    "Segure a alça da polia baixa com uma das mãos.",
+    "Incline o tronco quase paralelo ao chão, com a outra mão apoiada na coxa.",
+    "Com o cotovelo levemente flexionado, eleve o braço para o lado até a altura do ombro.",
+    "Desça devagar e troque de lado."
+   ]
+  },
+  {
+   "id": "rear-deltoid-row-dumbbell",
+   "nome": "Remada para deltoide posterior",
+   "grupo": "Ombros",
+   "secundarios": [
+    "Costas",
+    "Bíceps"
+   ],
+   "equipamento": "Halteres",
+   "categoria": "Isolado",
+   "passos": [
+    "Apoie um joelho e uma mão no banco, com as costas retas e paralelas ao chão.",
+    "Segure o halter com a outra mão, braço estendido.",
+    "Puxe o halter levando o cotovelo bem para trás e para fora.",
+    "Desça com controle e troque de lado."
+   ]
+  },
+  {
+   "id": "upright-barbell-rows",
+   "nome": "Remada alta com barra",
+   "grupo": "Ombros",
+   "secundarios": [
+    "Trapézio",
+    "Bíceps"
+   ],
+   "equipamento": "Barra",
+   "categoria": "Isolado",
+   "passos": [
+    "De pé, segure a barra na frente das coxas, mãos na largura dos ombros.",
+    "Puxe a barra rente ao corpo até perto do queixo, com os cotovelos subindo acima das mãos.",
+    "Pause no alto e desça com controle."
+   ]
+  },
+  {
+   "id": "dumbbell-upright-rows",
+   "nome": "Remada alta com halteres",
+   "grupo": "Ombros",
+   "secundarios": [
+    "Trapézio",
+    "Bíceps"
+   ],
+   "equipamento": "Halteres",
+   "categoria": "Isolado",
+   "passos": [
+    "De pé, segure um halter em cada mão na frente das coxas, palmas para trás.",
+    "Puxe os halteres rente ao corpo até a altura do peito, com os cotovelos subindo para os lados.",
+    "Pause e desça com controle."
+   ]
+  },
+  {
+   "id": "internal-cable-rotation",
+   "nome": "Rotação interna na polia",
+   "grupo": "Ombros",
+   "secundarios": [
+    "Peito"
+   ],
+   "equipamento": "Polia",
+   "categoria": "Composto",
+   "passos": [
+    "Sente no chão de lado para a polia baixa, com o tronco ereto.",
+    "Segure a alça com o braço mais perto da polia, cotovelo dobrado a 90° e encostado no corpo.",
+    "Gire o antebraço para dentro, em direção ao abdômen, sem descolar o cotovelo.",
+    "Volte devagar e troque de lado."
+   ]
+  },
+  {
+   "id": "biceps-curls-with-barbell",
+   "nome": "Rosca direta com barra",
+   "grupo": "Bíceps",
+   "secundarios": [
+    "Antebraço"
+   ],
+   "equipamento": "Barra",
+   "categoria": "Isolado",
+   "passos": [
+    "De pé, segure a barra com as palmas para cima, na largura dos ombros.",
+    "Mantenha os cotovelos colados ao corpo.",
+    "Dobre os cotovelos e suba a barra até a altura do peito.",
+    "Desça devagar, sem balançar o tronco."
+   ]
+  },
+  {
+   "id": "ez-bar-curl-with-barbell",
+   "nome": "Rosca direta com barra W",
+   "grupo": "Bíceps",
+   "secundarios": [
+    "Antebraço"
+   ],
+   "equipamento": "Barra W",
+   "categoria": "Isolado",
+   "passos": [
+    "De pé, segure a barra W na parte angulada, com as palmas para cima.",
+    "Com os cotovelos parados ao lado do corpo, suba a barra até perto do peito.",
+    "Desça devagar até estender os braços."
+   ]
+  },
+  {
+   "id": "biceps-curl-with-dumbbell",
+   "nome": "Rosca direta com halteres",
+   "grupo": "Bíceps",
+   "secundarios": [
+    "Antebraço"
+   ],
+   "equipamento": "Halteres",
+   "categoria": "Isolado",
+   "passos": [
+    "De pé, segure um halter em cada mão ao lado do corpo, palmas para a frente.",
+    "Com os cotovelos parados, suba os dois halteres até os ombros.",
+    "Desça devagar, sem balançar o corpo."
+   ]
+  },
+  {
+   "id": "alternating-biceps-curl-with-dumbbell",
+   "nome": "Rosca alternada",
+   "grupo": "Bíceps",
+   "secundarios": [
+    "Antebraço"
+   ],
+   "equipamento": "Halteres",
+   "categoria": "Isolado",
+   "passos": [
+    "De pé, segure um halter em cada mão ao lado do corpo, palmas para a frente.",
+    "Suba um halter dobrando o cotovelo, sem mover o braço.",
+    "Desça devagar e repita com o outro braço."
+   ]
+  },
+  {
+   "id": "biceps-hammer-curl-with-dumbbell",
+   "nome": "Rosca martelo",
+   "grupo": "Bíceps",
+   "secundarios": [
+    "Antebraço"
+   ],
+   "equipamento": "Halteres",
+   "categoria": "Isolado",
+   "passos": [
+    "De pé, segure um halter em cada mão com as palmas viradas para o corpo.",
+    "Sem girar os punhos, suba os halteres até perto dos ombros.",
+    "Desça devagar até estender os braços."
+   ]
+  },
+  {
+   "id": "alternating-incline-curl-with-dumbbell",
+   "nome": "Rosca inclinada com halteres",
+   "grupo": "Bíceps",
+   "secundarios": [],
+   "equipamento": "Halteres",
+   "categoria": "Isolado",
+   "passos": [
+    "Sente num banco inclinado (cerca de 45°) com um halter em cada mão e os braços pendurados.",
+    "Suba um halter dobrando o cotovelo, mantendo o braço parado.",
+    "Desça devagar e repita com o outro braço."
+   ]
+  },
+  {
+   "id": "concentration-curls-with-dumbbell",
+   "nome": "Rosca concentrada",
+   "grupo": "Bíceps",
+   "secundarios": [],
+   "equipamento": "Halteres",
+   "categoria": "Isolado",
+   "passos": [
+    "Sente na ponta do banco com as pernas afastadas.",
+    "Segure o halter com o cotovelo apoiado na parte interna da coxa.",
+    "Suba o halter em direção ao ombro, movendo só o antebraço.",
+    "Desça devagar e troque de braço."
+   ]
+  },
+  {
+   "id": "preacher-curl-with-barbell",
+   "nome": "Rosca Scott com barra",
+   "grupo": "Bíceps",
+   "secundarios": [
+    "Antebraço"
+   ],
+   "equipamento": "Barra",
+   "categoria": "Isolado",
+   "passos": [
+    "Ajuste o banco Scott para que as axilas fiquem apoiadas no topo da almofada.",
+    "Segure a barra com as palmas para cima e os braços apoiados e estendidos.",
+    "Suba a barra em direção ao rosto sem tirar os braços da almofada.",
+    "Desça devagar até quase estender os braços."
+   ]
+  },
+  {
+   "id": "preacher-curl-with-machine",
+   "nome": "Rosca Scott na máquina",
+   "grupo": "Bíceps",
+   "secundarios": [],
+   "equipamento": "Máquina",
+   "categoria": "Isolado",
+   "passos": [
+    "Ajuste o banco para que os braços fiquem apoiados na almofada.",
+    "Segure as alças com as palmas para cima.",
+    "Dobre os cotovelos e suba as alças em direção ao rosto.",
+    "Desça devagar até quase estender os braços."
+   ]
+  },
+  {
+   "id": "spider-curl-with-barbell",
+   "nome": "Rosca spider",
+   "grupo": "Bíceps",
+   "secundarios": [],
+   "equipamento": "Barra",
+   "categoria": "Isolado",
+   "passos": [
+    "Apoie o peito no lado reto do banco Scott, com os braços pendurados à frente.",
+    "Segure a barra com as palmas para cima e as mãos próximas.",
+    "Suba a barra dobrando só os cotovelos.",
+    "Desça devagar até estender os braços. Comece com pouca carga."
+   ]
+  },
+  {
+   "id": "drag-curl-with-barbell",
+   "nome": "Rosca drag",
+   "grupo": "Bíceps",
+   "secundarios": [
+    "Ombros"
+   ],
+   "equipamento": "Barra",
+   "categoria": "Isolado",
+   "passos": [
+    "De pé, segure a barra com as palmas para cima, encostada nas coxas.",
+    "Suba a barra raspando no corpo, levando os cotovelos para trás.",
+    "Pare quando a barra chegar perto do peito e desça pelo mesmo caminho."
+   ]
+  },
+  {
+   "id": "standing-biceps-curl-with-cable",
+   "nome": "Rosca na polia",
+   "grupo": "Bíceps",
+   "secundarios": [
+    "Antebraço"
+   ],
+   "equipamento": "Polia",
+   "categoria": "Isolado",
+   "passos": [
+    "Prenda uma barra curta na polia baixa e fique de frente para ela.",
+    "Segure a barra com as palmas para cima, cotovelos colados ao corpo.",
+    "Suba a barra até a altura do peito.",
+    "Desça devagar, sem balançar o tronco."
+   ]
+  },
+  {
+   "id": "hammer-curls-with-rope-and-cable",
+   "nome": "Rosca martelo na polia (corda)",
+   "grupo": "Bíceps",
+   "secundarios": [
+    "Antebraço"
+   ],
+   "equipamento": "Polia",
+   "categoria": "Isolado",
+   "passos": [
+    "Prenda a corda na polia baixa e fique de frente para ela.",
+    "Segure a corda com as palmas viradas uma para a outra.",
+    "Com os cotovelos colados ao corpo, suba a corda até perto do peito.",
+    "Desça devagar até estender os braços."
+   ]
+  },
+  {
+   "id": "triceps-pushdown-with-cable",
+   "nome": "Tríceps pulley",
+   "grupo": "Tríceps",
+   "secundarios": [],
+   "equipamento": "Polia",
+   "categoria": "Isolado",
+   "passos": [
+    "Prenda uma barra curta na polia alta e segure-a com as palmas para baixo.",
+    "Mantenha os cotovelos colados ao corpo e o abdômen firme.",
+    "Empurre a barra para baixo até estender os braços.",
+    "Volte devagar até os antebraços ficarem paralelos ao chão."
+   ]
+  },
+  {
+   "id": "triceps-pushdown-with-rope-and-cable",
+   "nome": "Tríceps corda",
+   "grupo": "Tríceps",
+   "secundarios": [],
+   "equipamento": "Polia",
+   "categoria": "Isolado",
+   "passos": [
+    "Prenda a corda na polia alta e segure uma ponta em cada mão.",
+    "Com os cotovelos colados ao corpo, empurre a corda para baixo.",
+    "No fim do movimento, abra as pontas da corda para os lados.",
+    "Volte devagar até a posição inicial."
+   ]
+  },
+  {
+   "id": "triceps-pushdown-with-v-bar-and-cable",
+   "nome": "Tríceps pulley com triângulo",
+   "grupo": "Tríceps",
+   "secundarios": [],
+   "equipamento": "Polia",
+   "categoria": "Isolado",
+   "passos": [
+    "Prenda o triângulo (barra V) na polia alta e segure-o com as palmas para baixo.",
+    "Com os cotovelos colados ao corpo, empurre até estender os braços.",
+    "Volte devagar até os antebraços ficarem paralelos ao chão."
+   ]
+  },
+  {
+   "id": "reverse-grip-triceps-pushdown",
+   "nome": "Tríceps pulley inverso",
+   "grupo": "Tríceps",
+   "secundarios": [
+    "Antebraço"
+   ],
+   "equipamento": "Polia",
+   "categoria": "Isolado",
+   "passos": [
+    "Prenda uma barra na polia alta e segure-a com as palmas para cima.",
+    "Com os cotovelos colados ao corpo, empurre a barra para baixo até estender os braços.",
+    "Volte devagar até a posição inicial."
+   ]
+  },
+  {
+   "id": "lying-triceps-press-with-barbell",
+   "nome": "Tríceps testa com barra",
+   "grupo": "Tríceps",
+   "secundarios": [],
+   "equipamento": "Barra",
+   "categoria": "Isolado",
+   "passos": [
+    "Deite no banco reto segurando a barra (de preferência a W) com as palmas para cima ou para baixo, mãos próximas.",
+    "Estenda os braços acima dos ombros.",
+    "Dobre só os cotovelos e desça a barra em direção à testa.",
+    "Estenda os braços de volta sem mexer os ombros."
+   ]
+  },
+  {
+   "id": "lying-triceps-extension-with-dumbbells",
+   "nome": "Tríceps testa com halteres",
+   "grupo": "Tríceps",
+   "secundarios": [],
+   "equipamento": "Halteres",
+   "categoria": "Isolado",
+   "passos": [
+    "Deite no banco reto segurando um halter com as duas mãos acima do peito.",
+    "Mantendo os braços parados, dobre os cotovelos e leve o halter para trás da cabeça.",
+    "Estenda os cotovelos e volte à posição inicial."
+   ]
+  },
+  {
+   "id": "standing-overhead-triceps-extension-with-barbell",
+   "nome": "Tríceps francês com barra",
+   "grupo": "Tríceps",
+   "secundarios": [
+    "Ombros"
+   ],
+   "equipamento": "Barra",
+   "categoria": "Isolado",
+   "passos": [
+    "De pé, segure a barra com as mãos próximas e leve-a acima da cabeça.",
+    "Com os cotovelos apontando para cima e perto da cabeça, desça a barra atrás da nuca.",
+    "Estenda os braços e volte à posição inicial."
+   ]
+  },
+  {
+   "id": "seated-triceps-press-with-dumbbell",
+   "nome": "Tríceps francês com halter",
+   "grupo": "Tríceps",
+   "secundarios": [
+    "Ombros"
+   ],
+   "equipamento": "Halteres",
+   "categoria": "Isolado",
+   "passos": [
+    "Sente num banco com encosto e segure um halter com as duas mãos acima da cabeça.",
+    "Com os cotovelos perto da cabeça, desça o halter atrás da nuca.",
+    "Estenda os braços de volta."
+   ]
+  },
+  {
+   "id": "triceps-kickback-with-dumbbell",
+   "nome": "Tríceps coice com halter",
+   "grupo": "Tríceps",
+   "secundarios": [
+    "Ombros"
+   ],
+   "equipamento": "Halteres",
+   "categoria": "Isolado",
+   "passos": [
+    "Apoie um joelho e uma mão no banco, com as costas retas.",
+    "Segure o halter com o braço dobrado e o cotovelo colado ao corpo.",
+    "Estenda o braço para trás até ficar reto.",
+    "Volte devagar e troque de lado."
+   ]
+  },
+  {
+   "id": "triceps-extensions-using-machine",
+   "nome": "Tríceps na máquina",
+   "grupo": "Tríceps",
+   "secundarios": [],
+   "equipamento": "Máquina",
+   "categoria": "Isolado",
+   "passos": [
+    "Ajuste o banco para que os braços fiquem apoiados na almofada.",
+    "Segure as alças com os cotovelos dobrados.",
+    "Estenda os braços empurrando as alças.",
+    "Segure um instante e volte devagar."
+   ]
+  },
+  {
+   "id": "close-grip-barbell-bench-press",
+   "nome": "Supino fechado",
+   "grupo": "Tríceps",
+   "secundarios": [
+    "Peito",
+    "Ombros"
+   ],
+   "equipamento": "Barra",
+   "categoria": "Isolado",
+   "passos": [
+    "Deite no banco reto e segure a barra com as mãos na largura dos ombros ou um pouco mais fechadas.",
+    "Tire a barra do suporte e posicione-a acima do peito.",
+    "Desça a barra com os cotovelos perto do corpo até encostar de leve no peito.",
+    "Empurre de volta até estender os braços."
+   ]
+  },
+  {
+   "id": "bench-dips",
+   "nome": "Mergulho no banco",
+   "grupo": "Tríceps",
+   "secundarios": [
+    "Peito",
+    "Ombros"
+   ],
+   "equipamento": "Peso corporal",
+   "categoria": "Composto",
+   "passos": [
+    "Sente na ponta de um banco com as mãos apoiadas ao lado do quadril.",
+    "Apoie os pés no chão ou em outro banco à frente e tire o quadril do banco.",
+    "Desça o corpo dobrando os cotovelos até cerca de 90°.",
+    "Empurre de volta até estender os braços."
+   ]
+  },
+  {
+   "id": "tricep-dips",
+   "nome": "Mergulho nas paralelas (tríceps)",
+   "grupo": "Tríceps",
+   "secundarios": [
+    "Peito",
+    "Ombros"
+   ],
+   "equipamento": "Peso corporal",
+   "categoria": "Composto",
+   "passos": [
+    "Ajuste o banco da máquina para que as alças fiquem na altura dos cotovelos.",
+    "Segure as alças e empurre para baixo até estender os braços.",
+    "Pause e volte devagar."
+   ]
+  },
+  {
+   "id": "close-triceps-pushup",
+   "nome": "Flexão de braço fechada (diamante)",
+   "grupo": "Tríceps",
+   "secundarios": [
+    "Peito",
+    "Ombros"
+   ],
+   "equipamento": "Peso corporal",
+   "categoria": "Composto",
+   "passos": [
+    "Apoie as mãos no chão bem próximas, abaixo do peito, com os polegares e indicadores formando um losango.",
+    "Mantenha o corpo reto e o abdômen firme.",
+    "Desça dobrando os cotovelos rente ao corpo até quase encostar no chão.",
+    "Empurre de volta até estender os braços."
+   ]
+  },
+  {
+   "id": "biceps-curl-reverse-with-dumbbells",
+   "nome": "Rosca inversa com halteres",
+   "grupo": "Antebraço",
+   "secundarios": [
+    "Bíceps"
+   ],
+   "equipamento": "Halteres",
+   "categoria": "Isolado",
+   "passos": [
+    "De pé, segure um halter em cada mão com as palmas para trás.",
+    "Com os cotovelos parados ao lado do corpo, suba os halteres até perto dos ombros.",
+    "Pause e desça devagar."
+   ]
+  },
+  {
+   "id": "reverse-plate-curls-with-weight",
+   "nome": "Rosca inversa com anilha",
+   "grupo": "Antebraço",
+   "secundarios": [
+    "Bíceps"
+   ],
+   "equipamento": "Anilha",
+   "categoria": "Isolado",
+   "passos": [
+    "De pé, segure uma anilha pelas bordas, com as palmas para baixo.",
+    "Com os cotovelos colados ao corpo, suba a anilha em direção ao rosto.",
+    "Desça devagar até estender os braços."
+   ]
+  },
+  {
+   "id": "zottman-curl-with-dumbbells",
+   "nome": "Rosca Zottman",
+   "grupo": "Antebraço",
+   "secundarios": [
+    "Bíceps"
+   ],
+   "equipamento": "Halteres",
+   "categoria": "Isolado",
+   "passos": [
+    "De pé, segure um halter em cada mão com as palmas para a frente.",
+    "Suba os halteres como numa rosca direta.",
+    "No alto, gire os punhos para que as palmas fiquem para baixo.",
+    "Desça devagar com as palmas para baixo e gire de volta no fim."
+   ]
+  },
+  {
+   "id": "crunches",
+   "nome": "Abdominal supra (crunch)",
+   "grupo": "Abdômen",
+   "secundarios": [],
+   "equipamento": "Peso corporal",
+   "categoria": "Isolado",
+   "passos": [
+    "Deite de costas com os joelhos dobrados (os pés podem ficar num banco).",
+    "Coloque as mãos cruzadas no peito ou ao lado da cabeça, sem puxar o pescoço.",
+    "Contraia o abdômen e tire a cabeça, os ombros e a parte alta das costas do chão.",
+    "Segure um instante e desça devagar, mantendo a lombar encostada."
+   ]
+  },
+  {
+   "id": "decline-crunch",
+   "nome": "Abdominal declinado",
+   "grupo": "Abdômen",
+   "secundarios": [],
+   "equipamento": "Banco",
+   "categoria": "Isolado",
+   "passos": [
+    "Deite no banco declinado com os pés presos no apoio.",
+    "Coloque as mãos cruzadas no peito ou ao lado da cabeça.",
+    "Suba o tronco enrolando a coluna e contraindo o abdômen.",
+    "Desça devagar até quase deitar."
+   ]
+  },
+  {
+   "id": "cross-body-crunch",
+   "nome": "Abdominal cruzado (oblíquos)",
+   "grupo": "Abdômen",
+   "secundarios": [],
+   "equipamento": "Peso corporal",
+   "categoria": "Composto",
+   "passos": [
+    "Deite de costas com os joelhos dobrados e as mãos ao lado da cabeça.",
+    "Suba girando o tronco para levar um cotovelo em direção ao joelho oposto.",
+    "Volte devagar e repita para o outro lado."
+   ]
+  },
+  {
+   "id": "decline-oblique-crunch",
+   "nome": "Abdominal oblíquo declinado",
+   "grupo": "Abdômen",
+   "secundarios": [],
+   "equipamento": "Banco",
+   "categoria": "Composto",
+   "passos": [
+    "Deite no banco declinado com os pés presos e as mãos ao lado da cabeça.",
+    "Suba o tronco girando para levar um cotovelo em direção ao joelho oposto.",
+    "Desça devagar e alterne os lados."
+   ]
+  },
+  {
+   "id": "air-bike",
+   "nome": "Abdominal bicicleta",
+   "grupo": "Abdômen",
+   "secundarios": [],
+   "equipamento": "Peso corporal",
+   "categoria": "Composto",
+   "passos": [
+    "Deite de costas com as mãos ao lado da cabeça.",
+    "Tire as pernas do chão com os joelhos dobrados e as canelas paralelas ao chão.",
+    "Leve um cotovelo ao joelho oposto enquanto estica a outra perna, como se pedalasse.",
+    "Alterne os lados de forma contínua e controlada."
+   ]
+  },
+  {
+   "id": "seated-ab-crunch-with-cable",
+   "nome": "Abdominal na polia",
+   "grupo": "Abdômen",
+   "secundarios": [],
+   "equipamento": "Polia",
+   "categoria": "Isolado",
+   "passos": [
+    "Prenda a corda na polia alta e ajoelhe-se (ou sente) de costas para a máquina.",
+    "Segure a corda perto dos ombros.",
+    "Com o quadril parado, enrole o tronco levando os cotovelos em direção aos joelhos.",
+    "Volte devagar à posição inicial."
+   ]
+  },
+  {
+   "id": "flat-bench-leg-raises",
+   "nome": "Elevação de pernas no banco",
+   "grupo": "Abdômen",
+   "secundarios": [],
+   "equipamento": "Banco",
+   "categoria": "Isolado",
+   "passos": [
+    "Deite no banco reto com as mãos sob o quadril e as pernas estendidas para fora do banco.",
+    "Com as pernas quase retas, eleve-as até perto de 90° com o tronco.",
+    "Desça devagar, sem encostar os pés no chão."
+   ]
+  },
+  {
+   "id": "bent-knee-hip-raise",
+   "nome": "Abdominal infra (elevação de quadril)",
+   "grupo": "Abdômen",
+   "secundarios": [],
+   "equipamento": "Peso corporal",
+   "categoria": "Composto",
+   "passos": [
+    "Deite de costas com os braços abertos no chão.",
+    "Dobre os joelhos e tire os pés um pouco do chão.",
+    "Contraia o abdômen e eleve o quadril, trazendo os joelhos em direção ao peito.",
+    "Desça devagar à posição inicial."
+   ]
+  },
+  {
+   "id": "ab-rollout-on-knees-with-barbell",
+   "nome": "Roda abdominal com barra",
+   "grupo": "Abdômen",
+   "secundarios": [
+    "Ombros",
+    "Lombar"
+   ],
+   "equipamento": "Barra",
+   "categoria": "Composto",
+   "passos": [
+    "Ajoelhe-se atrás de uma barra com anilhas pequenas e segure-a na largura dos ombros.",
+    "Com os braços estendidos e o abdômen firme, role a barra para a frente, alongando o corpo.",
+    "Vá até onde conseguir sem arquear a lombar.",
+    "Use o abdômen para rolar a barra de volta."
+   ]
+  },
+  {
+   "id": "stability-ball-abdominal-crunch",
+   "nome": "Abdominal na bola suíça",
+   "grupo": "Abdômen",
+   "secundarios": [],
+   "equipamento": "Bola suíça",
+   "categoria": "Isolado",
+   "passos": [
+    "Sente na bola suíça e caminhe com os pés até a lombar ficar apoiada no meio da bola.",
+    "Coloque as mãos cruzadas no peito ou ao lado da cabeça.",
+    "Contraia o abdômen e suba o tronco.",
+    "Desça devagar, alongando o abdômen sobre a bola."
+   ]
+  },
+  {
+   "id": "exercise-ball-pull-in",
+   "nome": "Abdominal canivete na bola",
+   "grupo": "Abdômen",
+   "secundarios": [
+    "Ombros"
+   ],
+   "equipamento": "Bola suíça",
+   "categoria": "Composto",
+   "passos": [
+    "Fique em posição de flexão com as canelas apoiadas na bola suíça.",
+    "Mantendo as costas retas, traga os joelhos em direção ao peito, rolando a bola.",
+    "Contraia o abdômen e estenda as pernas de volta."
+   ]
+  },
+  {
+   "id": "side-plank",
+   "nome": "Prancha lateral",
+   "grupo": "Abdômen",
+   "secundarios": [
+    "Ombros",
+    "Glúteos"
+   ],
+   "equipamento": "Peso corporal",
+   "categoria": "Isolado",
+   "passos": [
+    "Deite de lado com as pernas estendidas e o antebraço apoiado no chão, abaixo do ombro.",
+    "Contraia o abdômen e tire o quadril do chão, deixando o corpo reto.",
+    "Segure a posição pelo tempo planejado e troque de lado."
+   ]
+  },
+  {
+   "id": "side-bend-with-dumbbell",
+   "nome": "Flexão lateral com halter",
+   "grupo": "Abdômen",
+   "secundarios": [
+    "Lombar"
+   ],
+   "equipamento": "Halteres",
+   "categoria": "Isolado",
+   "passos": [
+    "De pé, segure um halter em uma das mãos, ao lado do corpo.",
+    "Incline o tronco para o lado do halter, sem girar nem dobrar os joelhos.",
+    "Volte à posição inicial usando os músculos da lateral do abdômen.",
+    "Faça as repetições e troque de lado."
+   ]
+  },
+  {
+   "id": "barbell-shrugs",
+   "nome": "Encolhimento com barra",
+   "grupo": "Trapézio",
+   "secundarios": [
+    "Antebraço"
+   ],
+   "equipamento": "Barra",
+   "categoria": "Isolado",
+   "passos": [
+    "De pé, segure a barra na frente das coxas com os braços estendidos.",
+    "Deixe os ombros caírem bem para baixo.",
+    "Suba os ombros em direção às orelhas, sem dobrar os cotovelos.",
+    "Segure um instante e desça devagar."
+   ]
+  },
+  {
+   "id": "shoulder-shrugs",
+   "nome": "Encolhimento com halteres",
+   "grupo": "Trapézio",
+   "secundarios": [
+    "Antebraço"
+   ],
+   "equipamento": "Halteres",
+   "categoria": "Isolado",
+   "passos": [
+    "De pé, segure um halter em cada mão ao lado do corpo.",
+    "Com os braços estendidos, suba os ombros em direção às orelhas.",
+    "Segure um instante e desça devagar."
+   ]
+  },
+  {
+   "id": "cable-shoulder-shrugs",
+   "nome": "Encolhimento na polia",
+   "grupo": "Trapézio",
+   "secundarios": [
+    "Antebraço"
+   ],
+   "equipamento": "Polia",
+   "categoria": "Isolado",
+   "passos": [
+    "Regule a polia no ponto mais baixo e segure a barra com os braços estendidos.",
+    "Suba os ombros em direção às orelhas, sem dobrar os cotovelos.",
+    "Segure um instante e desça devagar."
+   ]
+  },
+  {
+   "id": "smith-machine-shoulder-shrugs",
+   "nome": "Encolhimento no Smith",
+   "grupo": "Trapézio",
+   "secundarios": [
+    "Antebraço"
+   ],
+   "equipamento": "Smith",
+   "categoria": "Isolado",
+   "passos": [
+    "Ajuste a barra do Smith na altura do quadril e segure-a com as palmas para baixo.",
+    "Destrave a barra e deixe os ombros caírem.",
+    "Suba os ombros em direção às orelhas.",
+    "Segure um instante e desça com controle."
+   ]
+  },
+  {
+   "id": "barbell-dead-lifts",
+   "nome": "Levantamento terra",
+   "grupo": "Lombar",
+   "secundarios": [
+    "Glúteos",
+    "Posterior de coxa",
+    "Quadríceps",
+    "Trapézio"
+   ],
+   "equipamento": "Barra",
+   "categoria": "Isolado",
+   "passos": [
+    "Fique com os pés na largura do quadril e a barra sobre o meio dos pés.",
+    "Dobre quadril e joelhos e segure a barra com as costas retas e o peito aberto.",
+    "Suba estendendo quadril e joelhos ao mesmo tempo, com a barra raspando nas pernas.",
+    "Desça pelo mesmo caminho, mantendo as costas retas."
+   ]
+  },
+  {
+   "id": "dumbbell-dead-lifts",
+   "nome": "Levantamento terra com halteres",
+   "grupo": "Lombar",
+   "secundarios": [
+    "Glúteos",
+    "Posterior de coxa",
+    "Quadríceps"
+   ],
+   "equipamento": "Halteres",
+   "categoria": "Isolado",
+   "passos": [
+    "De pé, segure um halter em cada mão na frente das coxas.",
+    "Mantendo as costas retas, dobre o quadril e os joelhos para descer os halteres perto do chão.",
+    "Suba estendendo quadril e joelhos até ficar ereto."
+   ]
+  },
+  {
+   "id": "barbell-good-mornings",
+   "nome": "Good morning (bom dia)",
+   "grupo": "Lombar",
+   "secundarios": [
+    "Posterior de coxa",
+    "Glúteos"
+   ],
+   "equipamento": "Barra",
+   "categoria": "Isolado",
+   "passos": [
+    "Apoie a barra nas costas, como no agachamento, com os joelhos levemente flexionados.",
+    "Mantendo as costas retas, incline o tronco à frente levando o quadril para trás.",
+    "Desça até o tronco ficar quase paralelo ao chão.",
+    "Volte à posição inicial contraindo glúteos e posteriores."
+   ]
+  },
+  {
+   "id": "hyperextensions",
+   "nome": "Hiperextensão lombar",
+   "grupo": "Lombar",
+   "secundarios": [
+    "Glúteos",
+    "Posterior de coxa"
+   ],
+   "equipamento": "Banco",
+   "categoria": "Isolado",
+   "passos": [
+    "Ajuste o banco romano para que o quadril fique logo acima da almofada e os pés presos.",
+    "Com os braços cruzados no peito e as costas retas, desça o tronco em direção ao chão.",
+    "Suba até o corpo ficar alinhado, sem arquear demais a lombar."
+   ]
+  },
+  {
+   "id": "back-extension-stability-ball",
+   "nome": "Extensão lombar na bola",
+   "grupo": "Lombar",
+   "secundarios": [
+    "Glúteos"
+   ],
+   "equipamento": "Bola suíça",
+   "categoria": "Isolado",
+   "passos": [
+    "Deite de bruços sobre a bola suíça, com as pontas dos pés firmes no chão.",
+    "Com as mãos no peito ou ao lado da cabeça, tire o peito da bola estendendo as costas.",
+    "Volte devagar à posição inicial."
+   ]
+  },
+  {
+   "id": "supermans",
+   "nome": "Super-homem",
+   "grupo": "Lombar",
+   "secundarios": [
+    "Glúteos"
+   ],
+   "equipamento": "Peso corporal",
+   "categoria": "Isolado",
+   "passos": [
+    "Deite de bruços com os braços estendidos à frente.",
+    "Tire braços e pernas do chão ao mesmo tempo.",
+    "Segure por dois segundos e volte ao chão."
+   ]
+  },
+  {
+   "id": "bridging",
+   "nome": "Ponte de glúteo",
+   "grupo": "Glúteos",
+   "secundarios": [
+    "Posterior de coxa",
+    "Lombar"
+   ],
+   "equipamento": "Peso corporal",
+   "categoria": "Isolado",
+   "passos": [
+    "Deite de costas com os joelhos dobrados e os pés apoiados no chão.",
+    "Contraia o abdômen e os glúteos e eleve o quadril até alinhar joelhos, quadril e ombros.",
+    "Segure um instante no alto e desça devagar."
+   ]
+  },
+  {
+   "id": "one-legged-cable-kickback",
+   "nome": "Coice na polia",
+   "grupo": "Glúteos",
+   "secundarios": [
+    "Posterior de coxa"
+   ],
+   "equipamento": "Polia",
+   "categoria": "Isolado",
+   "passos": [
+    "Prenda a tornozeleira na polia baixa e no tornozelo.",
+    "De frente para a máquina, segure-se nela com os joelhos levemente flexionados.",
+    "Leve a perna para trás em arco, contraindo o glúteo.",
+    "Volte devagar e troque de perna."
+   ]
+  },
+  {
+   "id": "body-leg-lifts",
+   "nome": "Coice em pé",
+   "grupo": "Glúteos",
+   "secundarios": [
+    "Posterior de coxa"
+   ],
+   "equipamento": "Peso corporal",
+   "categoria": "Isolado",
+   "passos": [
+    "De pé, apoie as mãos numa parede ou suporte para se equilibrar.",
+    "Com o abdômen firme, leve uma perna para trás, contraindo o glúteo.",
+    "Desça devagar e repita; depois troque de perna."
+   ]
+  },
+  {
+   "id": "thigh-abductor",
+   "nome": "Cadeira abdutora",
+   "grupo": "Glúteos",
+   "secundarios": [],
+   "equipamento": "Máquina",
+   "categoria": "Isolado",
+   "passos": [
+    "Sente na cadeira abdutora com as pernas encostadas nas almofadas.",
+    "Abra as pernas empurrando as almofadas para fora.",
+    "Volte devagar, sem deixar o peso bater."
+   ]
+  },
+  {
+   "id": "pile-squat-with-dumbbell",
+   "nome": "Agachamento sumô com halter",
+   "grupo": "Glúteos",
+   "secundarios": [
+    "Adutores",
+    "Quadríceps"
+   ],
+   "equipamento": "Halteres",
+   "categoria": "Composto",
+   "passos": [
+    "Fique com os pés bem afastados e as pontas viradas para fora.",
+    "Segure um halter com as duas mãos entre as pernas.",
+    "Agache como se fosse sentar, até as coxas ficarem paralelas ao chão.",
+    "Suba empurrando o chão com os calcanhares."
+   ]
+  },
+  {
+   "id": "wide-stance-squat-with-barbell",
+   "nome": "Agachamento com base larga",
+   "grupo": "Glúteos",
+   "secundarios": [
+    "Adutores",
+    "Quadríceps",
+    "Lombar"
+   ],
+   "equipamento": "Barra",
+   "categoria": "Composto",
+   "passos": [
+    "Apoie a barra nas costas e afaste os pés além da largura dos ombros, com as pontas para fora.",
+    "Com o abdômen firme, agache levando o quadril para trás e para baixo.",
+    "Desça até onde controlar sem perder o equilíbrio.",
+    "Suba devagar até ficar ereto."
+   ]
+  },
+  {
+   "id": "barbell-squat",
+   "nome": "Agachamento livre com barra",
+   "grupo": "Quadríceps",
+   "secundarios": [
+    "Glúteos",
+    "Posterior de coxa",
+    "Lombar"
+   ],
+   "equipamento": "Barra",
+   "categoria": "Composto",
+   "passos": [
+    "Apoie a barra na parte alta das costas e tire-a do suporte.",
+    "Afaste os pés um pouco além da largura dos ombros, com as pontas levemente para fora.",
+    "Com o abdômen firme, desça dobrando joelhos e quadril como se fosse sentar.",
+    "Desça até onde controlar e suba empurrando o chão."
+   ]
+  },
+  {
+   "id": "front-squat-with-barbell",
+   "nome": "Agachamento frontal",
+   "grupo": "Quadríceps",
+   "secundarios": [
+    "Glúteos",
+    "Abdômen"
+   ],
+   "equipamento": "Barra",
+   "categoria": "Composto",
+   "passos": [
+    "Apoie a barra na frente dos ombros, segurando-a com os braços cruzados ou com os cotovelos altos.",
+    "Com as costas retas e o abdômen firme, agache até as coxas ficarem paralelas ao chão.",
+    "Suba devagar até ficar ereto."
+   ]
+  },
+  {
+   "id": "smith-machine-squats",
+   "nome": "Agachamento no Smith",
+   "grupo": "Quadríceps",
+   "secundarios": [
+    "Glúteos"
+   ],
+   "equipamento": "Smith",
+   "categoria": "Composto",
+   "passos": [
+    "Ajuste a barra do Smith na altura dos ombros e apoie-a nas costas.",
+    "Afaste os pés um pouco além da largura dos ombros.",
+    "Destrave a barra e agache dobrando joelhos e quadril.",
+    "Suba até ficar ereto."
+   ]
+  },
+  {
+   "id": "squats-using-dumbbells",
+   "nome": "Agachamento com halteres",
+   "grupo": "Quadríceps",
+   "secundarios": [
+    "Glúteos"
+   ],
+   "equipamento": "Halteres",
+   "categoria": "Composto",
+   "passos": [
+    "Segure um halter em cada mão ao lado do corpo.",
+    "Afaste os pés um pouco além da largura dos ombros.",
+    "Agache dobrando joelhos e quadril, com as costas retas.",
+    "Suba empurrando o chão até ficar ereto."
+   ]
+  },
+  {
+   "id": "narrow-stance-hack-squats",
+   "nome": "Agachamento no hack",
+   "grupo": "Quadríceps",
+   "secundarios": [
+    "Glúteos",
+    "Posterior de coxa"
+   ],
+   "equipamento": "Máquina",
+   "categoria": "Composto",
+   "passos": [
+    "Apoie as costas e os ombros nas almofadas do hack.",
+    "Coloque os pés na plataforma, um pouco mais fechados que a largura dos ombros.",
+    "Destrave a máquina e desça dobrando os joelhos até cerca de 90°.",
+    "Suba empurrando a plataforma, sem travar os joelhos."
+   ]
+  },
+  {
+   "id": "smith-machine-hack-squat",
+   "nome": "Agachamento hack no Smith (barra atrás)",
+   "grupo": "Quadríceps",
+   "secundarios": [
+    "Glúteos",
+    "Posterior de coxa"
+   ],
+   "equipamento": "Smith",
+   "categoria": "Composto",
+   "passos": [
+    "Ajuste a barra do Smith logo acima dos tornozelos e fique de costas para ela.",
+    "Agache e segure a barra por trás do corpo, com as palmas para trás.",
+    "Suba estendendo quadril e joelhos, com o tronco ereto.",
+    "Agache até as coxas ficarem paralelas ao chão e suba de novo."
+   ]
+  },
+  {
+   "id": "leg-press",
+   "nome": "Leg press",
+   "grupo": "Quadríceps",
+   "secundarios": [
+    "Glúteos",
+    "Posterior de coxa"
+   ],
+   "equipamento": "Máquina",
+   "categoria": "Composto",
+   "passos": [
+    "Sente no leg press com as costas apoiadas e os pés na plataforma, na largura dos ombros.",
+    "Empurre a plataforma e solte as travas de segurança.",
+    "Desça devagar até os joelhos formarem cerca de 90°, alinhados com os pés.",
+    "Empurre de volta sem travar os joelhos."
+   ]
+  },
+  {
+   "id": "leg-extensions",
+   "nome": "Cadeira extensora",
+   "grupo": "Quadríceps",
+   "secundarios": [],
+   "equipamento": "Máquina",
+   "categoria": "Isolado",
+   "passos": [
+    "Ajuste o banco para que o rolo fique logo acima dos tornozelos.",
+    "Segure as alças e mantenha as costas apoiadas.",
+    "Estenda as pernas até os joelhos ficarem retos, sem travar.",
+    "Segure um instante e desça devagar."
+   ]
+  },
+  {
+   "id": "weighted-sissy-squat-with-weight-plate",
+   "nome": "Agachamento sissy",
+   "grupo": "Quadríceps",
+   "secundarios": [],
+   "equipamento": "Anilha",
+   "categoria": "Isolado",
+   "passos": [
+    "Segure-se num suporte com uma das mãos e segure uma anilha no peito com a outra.",
+    "Fique na ponta dos pés e incline o tronco para trás, levando os joelhos à frente.",
+    "Desça até onde controlar.",
+    "Volte à posição inicial. Comece sem carga."
+   ]
+  },
+  {
+   "id": "dumbbell-lunges",
+   "nome": "Avanço com halteres",
+   "grupo": "Quadríceps",
+   "secundarios": [
+    "Glúteos",
+    "Posterior de coxa"
+   ],
+   "equipamento": "Halteres",
+   "categoria": "Isolado",
+   "passos": [
+    "De pé, segure um halter em cada mão.",
+    "Dê um passo largo à frente, com o tronco reto.",
+    "Desça até o joelho de trás quase tocar o chão e o da frente formar 90°.",
+    "Empurre com a perna da frente para voltar e troque de perna."
+   ]
+  },
+  {
+   "id": "barbell-lunges",
+   "nome": "Avanço com barra",
+   "grupo": "Quadríceps",
+   "secundarios": [
+    "Glúteos",
+    "Posterior de coxa"
+   ],
+   "equipamento": "Barra",
+   "categoria": "Isolado",
+   "passos": [
+    "Apoie a barra nas costas.",
+    "Dê um passo largo à frente, com o tronco reto e o abdômen firme.",
+    "Desça até o joelho de trás quase tocar o chão.",
+    "Empurre com a perna da frente para voltar e troque de perna."
+   ]
+  },
+  {
+   "id": "walking-lunges",
+   "nome": "Avanço caminhando",
+   "grupo": "Quadríceps",
+   "secundarios": [
+    "Glúteos",
+    "Posterior de coxa"
+   ],
+   "equipamento": "Halteres",
+   "categoria": "Isolado",
+   "passos": [
+    "Segure um halter em cada mão (ou apoie uma barra nas costas).",
+    "Dê um passo largo à frente e desça até o joelho de trás quase tocar o chão.",
+    "Empurre com a perna de trás e já dê o próximo passo, alternando as pernas enquanto caminha."
+   ]
+  },
+  {
+   "id": "rear-lunges-with-dumbbell",
+   "nome": "Afundo reverso com halteres",
+   "grupo": "Quadríceps",
+   "secundarios": [
+    "Glúteos"
+   ],
+   "equipamento": "Halteres",
+   "categoria": "Composto",
+   "passos": [
+    "De pé, segure um halter em cada mão.",
+    "Dê um passo largo para trás com uma perna.",
+    "Desça até o joelho de trás quase tocar o chão, com o tronco reto.",
+    "Volte à posição inicial e troque de perna."
+   ]
+  },
+  {
+   "id": "step-ups-with-dumbbells",
+   "nome": "Subida no banco com halteres",
+   "grupo": "Quadríceps",
+   "secundarios": [
+    "Glúteos"
+   ],
+   "equipamento": "Halteres",
+   "categoria": "Composto",
+   "passos": [
+    "Fique de frente para um banco ou caixa, com um halter em cada mão.",
+    "Suba no banco com uma perna e depois com a outra.",
+    "Desça na mesma ordem.",
+    "Alterne a perna que começa."
+   ]
+  },
+  {
+   "id": "lying-leg-curl-machine",
+   "nome": "Mesa flexora",
+   "grupo": "Posterior de coxa",
+   "secundarios": [
+    "Panturrilhas"
+   ],
+   "equipamento": "Máquina",
+   "categoria": "Isolado",
+   "passos": [
+    "Deite de bruços na mesa flexora com o rolo logo acima dos calcanhares.",
+    "Segure as alças para estabilizar.",
+    "Dobre os joelhos trazendo os calcanhares em direção ao glúteo.",
+    "Segure um instante e desça devagar."
+   ]
+  },
+  {
+   "id": "seated-leg-curl",
+   "nome": "Cadeira flexora",
+   "grupo": "Posterior de coxa",
+   "secundarios": [],
+   "equipamento": "Máquina",
+   "categoria": "Isolado",
+   "passos": [
+    "Ajuste a cadeira para que o rolo fique logo acima dos calcanhares e prenda as coxas.",
+    "Sente com as costas apoiadas.",
+    "Dobre os joelhos puxando o rolo para baixo e para trás.",
+    "Segure um instante e volte devagar."
+   ]
+  },
+  {
+   "id": "standing-leg-curls",
+   "nome": "Flexora em pé",
+   "grupo": "Posterior de coxa",
+   "secundarios": [],
+   "equipamento": "Máquina",
+   "categoria": "Isolado",
+   "passos": [
+    "De pé na máquina, encaixe o tornozelo atrás do rolo.",
+    "Segure as alças e mantenha o abdômen firme.",
+    "Dobre o joelho levando o calcanhar em direção ao glúteo.",
+    "Desça devagar e troque de perna."
+   ]
+  },
+  {
+   "id": "romanian-dead-lift",
+   "nome": "Stiff (terra romeno)",
+   "grupo": "Posterior de coxa",
+   "secundarios": [
+    "Glúteos",
+    "Lombar"
+   ],
+   "equipamento": "Barra",
+   "categoria": "Isolado",
+   "passos": [
+    "De pé, segure a barra na frente das coxas, mãos um pouco mais abertas que os ombros.",
+    "Com os joelhos levemente flexionados e as costas retas, leve o quadril para trás e desça a barra rente às pernas.",
+    "Desça até sentir o alongamento atrás das coxas.",
+    "Suba estendendo o quadril e contraindo os glúteos."
+   ]
+  },
+  {
+   "id": "thigh-adductor",
+   "nome": "Cadeira adutora",
+   "grupo": "Adutores",
+   "secundarios": [],
+   "equipamento": "Máquina",
+   "categoria": "Isolado",
+   "passos": [
+    "Sente na cadeira adutora com as pernas abertas e encostadas nas almofadas.",
+    "Feche as pernas empurrando as almofadas uma contra a outra.",
+    "Volte devagar, sem deixar o peso bater."
+   ]
+  },
+  {
+   "id": "hip-adduction",
+   "nome": "Adução de quadril na polia",
+   "grupo": "Adutores",
+   "secundarios": [],
+   "equipamento": "Polia",
+   "categoria": "Isolado",
+   "passos": [
+    "Prenda a tornozeleira na polia baixa e fique de lado para a máquina.",
+    "Afaste-se um pouco e segure na máquina para se equilibrar.",
+    "Puxe a perna presa à polia para a frente da perna de apoio, cruzando o corpo.",
+    "Volte devagar e troque de lado."
+   ]
+  },
+  {
+   "id": "standing-calf-raises-using-machine",
+   "nome": "Panturrilha em pé na máquina",
+   "grupo": "Panturrilhas",
+   "secundarios": [],
+   "equipamento": "Máquina",
+   "categoria": "Isolado",
+   "passos": [
+    "Encaixe os ombros sob as almofadas e apoie as pontas dos pés na plataforma.",
+    "Suba na ponta dos pés o mais alto que conseguir.",
+    "Segure um instante e desça até alongar a panturrilha."
+   ]
+  },
+  {
+   "id": "seated-calf-raise-using-machine",
+   "nome": "Panturrilha sentado na máquina",
+   "grupo": "Panturrilhas",
+   "secundarios": [],
+   "equipamento": "Máquina",
+   "categoria": "Isolado",
+   "passos": [
+    "Sente na máquina com as pontas dos pés na plataforma e as almofadas sobre as coxas.",
+    "Destrave e suba os calcanhares o mais alto que conseguir.",
+    "Pause e desça devagar até alongar."
+   ]
+  },
+  {
+   "id": "calves-press-on-leg-machine",
+   "nome": "Panturrilha no leg press",
+   "grupo": "Panturrilhas",
+   "secundarios": [],
+   "equipamento": "Máquina",
+   "categoria": "Isolado",
+   "passos": [
+    "Sente no leg press e apoie só as pontas dos pés na parte de baixo da plataforma.",
+    "Com as pernas quase estendidas e as travas fechadas, empurre a plataforma com as pontas dos pés.",
+    "Volte devagar até alongar a panturrilha."
+   ]
+  },
+  {
+   "id": "standing-barbell-calf-raise",
+   "nome": "Panturrilha em pé com barra",
+   "grupo": "Panturrilhas",
+   "secundarios": [],
+   "equipamento": "Barra",
+   "categoria": "Isolado",
+   "passos": [
+    "Apoie a barra nas costas e suba com as pontas dos pés num degrau ou anilha.",
+    "Suba na ponta dos pés o mais alto que conseguir.",
+    "Desça devagar, deixando o calcanhar passar da altura do degrau."
+   ]
+  },
+  {
+   "id": "seated-one-leg-calf-raise-with-dumbbell",
+   "nome": "Panturrilha unilateral sentado com halter",
+   "grupo": "Panturrilhas",
+   "secundarios": [],
+   "equipamento": "Halteres",
+   "categoria": "Isolado",
+   "passos": [
+    "Sente num banco com a ponta de um pé num degrau à frente.",
+    "Apoie um halter sobre a coxa, perto do joelho.",
+    "Suba o calcanhar o mais alto que conseguir e desça devagar.",
+    "Troque de perna."
+   ]
+  }
+ ]
+}

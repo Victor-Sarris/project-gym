@@ -1,0 +1,61 @@
+"""Biblioteca de exercícios que vem com o app (exercises/data/biblioteca.json).
+
+Ilustrações e instruções adaptadas do Everkinetic (CC BY-SA 4.0).
+Veja CREDITOS.md na raiz do projeto.
+"""
+import json
+import re
+from pathlib import Path
+
+from django.conf import settings
+
+from muscle_map.muscles import strip_accents
+
+DATA_FILE = Path(__file__).with_name('data') / 'biblioteca.json'
+GIF_PATH = 'exercises/gifs/{}.gif'
+
+# Nomes que já existiam no app (cadastrados à mão) -> exercício da biblioteca.
+# Comparação sem acento e sem diferença de maiúsculas.
+ALIASES = {
+    'supino reto': 'bench-press',
+    'supino inclinado': 'incline-bench-press',
+    'supino declinado': 'decline-barbell-bench-press',
+    'remada baixa': 'seated-cable-rows',
+    'puxada frontal': 'wide-grip-lat-pull-down',
+    'puxada alta': 'wide-grip-lat-pull-down',
+    'agachamento': 'barbell-squat',
+    'agachamento livre': 'barbell-squat',
+    'rosca direta': 'biceps-curls-with-barbell',
+    'triceps testa': 'lying-triceps-press-with-barbell',
+    'elevacao lateral': 'lateral-dumbbell-raises',
+    'stiff': 'romanian-dead-lift',
+    'levantamento terra': 'barbell-dead-lifts',
+    'flexao de bracos': 'push-ups',
+}
+
+
+def normalize(text):
+    text = strip_accents(text or '').lower()
+    return re.sub(r'[^a-z0-9]+', ' ', text).strip()
+
+
+def load_entries():
+    with open(DATA_FILE, encoding='utf-8') as f:
+        return json.load(f)['exercicios']
+
+
+def gif_url(slug):
+    return f"{settings.STATIC_URL.rstrip('/')}/" + GIF_PATH.format(slug)
+
+
+def absolute_url(request, url):
+    """Caminho /static/... vira link completo (o app roda em outro endereço)."""
+    if url and url.startswith('/') and request is not None:
+        return request.build_absolute_uri(url)
+    return url
+
+
+def matches_search(exercise, query):
+    """Busca sem acento: todas as palavras precisam aparecer no nome, grupo ou equipamento."""
+    haystack = normalize(f'{exercise.name} {exercise.primary_muscle} {exercise.equipment}')
+    return all(word in haystack for word in normalize(query).split())

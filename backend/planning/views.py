@@ -3,6 +3,7 @@ from rest_framework.generics import get_object_or_404
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from exercises.library import matches_search
 from exercises.models import Exercise
 
 from .models import PlannedExercise
@@ -26,14 +27,15 @@ class ExerciseLibraryView(APIView):
         equipment = request.query_params.get('equipment', '')
 
         exercises = Exercise.objects.filter(is_active=True).order_by('name')
-        if search:
-            exercises = exercises.filter(name__icontains=search)
         if muscle:
             exercises = exercises.filter(primary_muscle__iexact=muscle)
         if equipment:
             exercises = exercises.filter(equipment__iexact=equipment)
+        if search:
+            # Sem acento: "triceps" acha "Tríceps testa"
+            exercises = [e for e in exercises if matches_search(e, search)]
 
-        return Response(ExerciseLibrarySerializer(exercises, many=True).data)
+        return Response(ExerciseLibrarySerializer(exercises, many=True, context={'request': request}).data)
 
 
 class WeeklyPlanningView(APIView):
@@ -45,14 +47,15 @@ class WeeklyPlanningView(APIView):
             day_exercises = [p for p in planned if p.day_of_week == i]
             response_data.append({
                 "id": str(i), "shortName": DAYS[i], "dayName": FULL_DAYS[i],
-                "isRestDay": False, "exercises": PlannedExerciseSerializer(day_exercises, many=True).data,
+                "isRestDay": False,
+                "exercises": PlannedExerciseSerializer(day_exercises, many=True, context={'request': request}).data,
             })
         return Response(response_data)
 
 
 class ManageExerciseView(APIView):
     def post(self, request):
-        serializer = PlannedExerciseSerializer(data=request.data)
+        serializer = PlannedExerciseSerializer(data=request.data, context={'request': request})
         serializer.is_valid(raise_exception=True)
         day = day_field.run_validation(request.data.get('day_of_week', 0))
         serializer.save(user=request.user, day_of_week=day, order=next_order(request.user, day))
@@ -60,7 +63,7 @@ class ManageExerciseView(APIView):
 
     def patch(self, request, pk):
         exercise = get_object_or_404(PlannedExercise, pk=pk, user=request.user)
-        serializer = PlannedExerciseSerializer(exercise, data=request.data, partial=True)
+        serializer = PlannedExerciseSerializer(exercise, data=request.data, partial=True, context={'request': request})
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response(serializer.data)
@@ -81,4 +84,4 @@ class MoveExerciseView(APIView):
             exercise.order = next_order(request.user, new_day)
             exercise.day_of_week = new_day
             exercise.save()
-        return Response(PlannedExerciseSerializer(exercise).data)
+        return Response(PlannedExerciseSerializer(exercise, context={'request': request}).data)

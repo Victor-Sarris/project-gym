@@ -21,7 +21,8 @@ Dê duplo clique em `publicar-backend.bat`. Na primeira vez ele:
 5. Cria o armazenamento das fotos (Vercel Blob, público).
 6. Exporta seus dados locais (usuários, exercícios, planejamento, treinos; sem a conta de teste) e publica.
 
-No build da Vercel, `backend/vercel_build.py` aplica as migrações e, se o banco estiver vazio, importa os dados.
+No build da Vercel, `backend/vercel_build.py` aplica as migrações, importa os dados se o banco estiver vazio
+e cria/atualiza a biblioteca de exercícios (125 exercícios com GIF; os GIFs saem pela CDN da Vercel em `/static/`).
 Nas próximas vezes o script só publica de novo (os dados de produção não são sobrescritos).
 
 ### Variáveis de ambiente (Vercel → projeto → Settings → Environment Variables)

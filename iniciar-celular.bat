@@ -19,7 +19,7 @@ echo Se o Windows perguntar sobre o Firewall para o Python, permita em "Redes pr
 echo.
 
 rem Backend aceitando conexoes da rede (feche a janela "iniciar-backend" antes, se estiver aberta)
-start "Project Gym - Backend (rede)" cmd /k cd /d "%~dp0backend" ^&^& .venv\Scripts\python.exe manage.py runserver 0.0.0.0:8000
+start "Project Gym - Backend (rede)" cmd /k cd /d "%~dp0backend" ^&^& .venv\Scripts\python.exe manage.py migrate ^&^& .venv\Scripts\python.exe manage.py carregar_biblioteca ^&^& .venv\Scripts\python.exe manage.py runserver 0.0.0.0:8000
 
 rem App apontando para o backend pelo IP da rede
 cd /d "%~dp0frontend\project-gym"

@@ -3,6 +3,7 @@
 1. Aplica as migrações no Postgres.
 2. Na primeira vez (banco sem usuários), importa dados-iniciais.json,
    que o publicar-backend.bat gera a partir do banco local.
+3. Cria/atualiza a biblioteca de exercícios (exercises/data/biblioteca.json).
 """
 import os
 from pathlib import Path
@@ -28,3 +29,5 @@ else:
         call_command('loaddata', str(initial))
     elif initial.exists():
         print('O banco já tem dados: dados-iniciais.json foi ignorado.')
+
+    call_command('carregar_biblioteca')

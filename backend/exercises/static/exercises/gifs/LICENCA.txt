@@ -1,0 +1,4 @@
+Ilustrações adaptadas do Everkinetic (https://github.com/everkinetic/data), por Greg Priday,
+licença CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).
+Modificação: os dois desenhos de cada exercício viraram um GIF animado com cores invertidas.
+Estes GIFs são distribuídos sob a mesma licença CC BY-SA 4.0. Veja CREDITOS.md na raiz do projeto.
