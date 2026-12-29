@@ -1,0 +1,30 @@
+"""Roda no build da Vercel, a cada deploy.
+
+1. Aplica as migrações no Postgres.
+2. Na primeira vez (banco sem usuários), importa dados-iniciais.json,
+   que o publicar-backend.bat gera a partir do banco local.
+"""
+import os
+from pathlib import Path
+
+import django
+from django.core.management import call_command
+
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings')
+django.setup()
+
+from django.conf import settings  # noqa: E402
+
+if 'postgresql' not in settings.DATABASES['default']['ENGINE']:
+    print('Sem DATABASE_URL: pulando migrações (conecte o banco Neon ao projeto).')
+else:
+    call_command('migrate', interactive=False)
+
+    from accounts.models import User  # noqa: E402
+
+    initial = Path(__file__).with_name('dados-iniciais.json')
+    if initial.exists() and not User.objects.exists():
+        print('Banco vazio: importando dados-iniciais.json...')
+        call_command('loaddata', str(initial))
+    elif initial.exists():
+        print('O banco já tem dados: dados-iniciais.json foi ignorado.')
