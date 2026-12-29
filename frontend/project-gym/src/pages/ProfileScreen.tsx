@@ -9,6 +9,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   ActivityIndicator,
+  Switch,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
@@ -18,8 +19,17 @@ import InstallCard from "../components/InstallCard";
 import { Button, ScreenHeader, useBottomSpace, useToast } from "../components/ui";
 import { apiService, getErrorMessage } from "../services/api";
 import { confirmAction, showAlert } from "../services/alert";
+import { network } from "../services/offline";
+import {
+  getReminderSettings,
+  ReminderSettings,
+  remindersSupported,
+  saveReminderSettings,
+} from "../services/reminders";
 import { Sex, UserProfile } from "../services/types";
-import { colors } from "../theme";
+import { colors, radius, TOUCH } from "../theme";
+
+const REMINDER_HOURS = [6, 7, 12, 17, 18, 19, 20];
 
 interface ProfileScreenProps {
   onLogout: () => void;
@@ -72,6 +82,7 @@ export default function ProfileScreen({ onLogout, onProfileChange }: ProfileScre
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
+  const [reminder, setReminder] = useState<ReminderSettings | null>(null);
 
   const applyProfile = (data: UserProfile) => {
     setUser(data);
@@ -89,7 +100,35 @@ export default function ProfileScreen({ onLogout, onProfileChange }: ProfileScre
       })
       .catch(() => showAlert("Erro", "Não foi possível carregar o perfil."))
       .finally(() => setIsLoading(false));
+    getReminderSettings().then(setReminder);
   }, []);
+
+  // Meta semanal: salva na hora, sem precisar de "Editar"
+  const changeGoal = async (delta: 1 | -1) => {
+    if (!user) return;
+    const next = Math.min(7, Math.max(1, (user.weekly_goal ?? 3) + delta));
+    if (next === user.weekly_goal) return;
+    setUser({ ...user, weekly_goal: next });
+    try {
+      setUser(await apiService.updateProfile({ weekly_goal: next }));
+    } catch (error) {
+      setUser(user);
+      showAlert("Erro", getErrorMessage(error, "Não foi possível salvar a meta."));
+    }
+  };
+
+  const changeReminder = async (next: ReminderSettings) => {
+    const previous = reminder;
+    setReminder(next);
+    const week = await apiService.getWeeklyPlanning().catch(() => undefined);
+    const ok = await saveReminderSettings(next, week);
+    if (!ok) {
+      setReminder(previous);
+      showAlert("Notificações bloqueadas", "Libere as notificações do Project Gym nas configurações do celular.");
+    } else if (next.enabled && !previous?.enabled) {
+      showToast("Lembretes ligados nos dias com treino");
+    }
+  };
 
   const handleChange = (field: keyof ProfileForm, value: string) => {
     setProfile((prev) => ({ ...prev, [field]: value }));
@@ -178,7 +217,11 @@ export default function ProfileScreen({ onLogout, onProfileChange }: ProfileScre
   };
 
   const handleLogout = async () => {
-    const ok = await confirmAction("Sair da conta", "Você precisará entrar de novo.", "Sair");
+    const pending = network.pending().length;
+    const message = pending
+      ? `Ainda tem ${pending} ${pending === 1 ? "registro" : "registros"} esperando a internet para enviar. Se sair agora, ${pending === 1 ? "ele se perde" : "eles se perdem"}.`
+      : "Você precisará entrar de novo.";
+    const ok = await confirmAction("Sair da conta", message, "Sair");
     if (ok) onLogout();
   };
 
@@ -333,6 +376,85 @@ export default function ProfileScreen({ onLogout, onProfileChange }: ProfileScre
           </View>
         )}
 
+        {!isEditing && user && (
+          <View style={styles.routineCard}>
+            <View style={styles.routineRow}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.routineTitle}>Meta semanal</Text>
+                <Text style={styles.routineDesc}>Treinos por semana. Bater a meta mantém sua sequência.</Text>
+              </View>
+              <View style={styles.goalStepper}>
+                <TouchableOpacity
+                  style={styles.goalButton}
+                  onPress={() => changeGoal(-1)}
+                  accessibilityRole="button"
+                  accessibilityLabel="Diminuir a meta"
+                >
+                  <Ionicons name="remove" size={20} color={colors.text} />
+                </TouchableOpacity>
+                <Text style={styles.goalValue} accessibilityLabel={`Meta de ${user.weekly_goal} treinos`}>
+                  {user.weekly_goal ?? 3}
+                </Text>
+                <TouchableOpacity
+                  style={styles.goalButton}
+                  onPress={() => changeGoal(1)}
+                  accessibilityRole="button"
+                  accessibilityLabel="Aumentar a meta"
+                >
+                  <Ionicons name="add" size={20} color={colors.text} />
+                </TouchableOpacity>
+              </View>
+            </View>
+
+            <View style={styles.routineDivider} />
+
+            {remindersSupported && reminder ? (
+              <>
+                <View style={styles.routineRow}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.routineTitle}>Lembrete de treino</Text>
+                    <Text style={styles.routineDesc}>Aviso no celular nos dias que têm treino planejado.</Text>
+                  </View>
+                  <Switch
+                    value={reminder.enabled}
+                    onValueChange={(enabled) => changeReminder({ ...reminder, enabled })}
+                    trackColor={{ true: colors.accent, false: colors.border }}
+                    thumbColor={colors.text}
+                    accessibilityLabel="Lembrete de treino"
+                  />
+                </View>
+                {reminder.enabled && (
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hourRow}>
+                    {REMINDER_HOURS.map((h) => {
+                      const active = reminder.hour === h;
+                      return (
+                        <TouchableOpacity
+                          key={h}
+                          style={[styles.hourChip, active && styles.hourChipActive]}
+                          onPress={() => changeReminder({ ...reminder, hour: h, minute: 0 })}
+                          accessibilityRole="button"
+                          accessibilityState={{ selected: active }}
+                        >
+                          <Text style={[styles.hourText, active && { color: colors.onAccent }]}>
+                            {String(h).padStart(2, "0")}:00
+                          </Text>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </ScrollView>
+                )}
+              </>
+            ) : (
+              <View style={styles.routineRow}>
+                <Ionicons name="notifications-outline" size={20} color={colors.textFaint} />
+                <Text style={[styles.routineDesc, { flex: 1, marginTop: 0 }]}>
+                  Lembretes de treino chegam no app de celular (Android/iPhone). Na versão web o aviso não chega com ela fechada.
+                </Text>
+              </View>
+            )}
+          </View>
+        )}
+
         {!isEditing && <InstallCard />}
 
         <View style={styles.actionContainer}>
@@ -386,6 +508,40 @@ function NumberField({
 
 const styles = StyleSheet.create({
   scrollContent: { paddingHorizontal: 20 },
+  routineCard: {
+    backgroundColor: colors.card,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: 16,
+    marginBottom: 16,
+  },
+  routineRow: { flexDirection: "row", alignItems: "center", gap: 12 },
+  routineTitle: { color: colors.text, fontSize: 16, fontWeight: "700" },
+  routineDesc: { color: colors.textFaint, fontSize: 13, lineHeight: 18, marginTop: 2 },
+  routineDivider: { height: 1, backgroundColor: colors.border, marginVertical: 14 },
+  goalStepper: { flexDirection: "row", alignItems: "center", gap: 4 },
+  goalButton: {
+    width: TOUCH,
+    height: TOUCH,
+    borderRadius: TOUCH / 2,
+    borderWidth: 1,
+    borderColor: colors.border,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  goalValue: { color: colors.accent, fontSize: 22, fontWeight: "800", minWidth: 28, textAlign: "center" },
+  hourRow: { gap: 8, paddingTop: 12 },
+  hourChip: {
+    height: 40,
+    paddingHorizontal: 14,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: colors.border,
+    justifyContent: "center",
+  },
+  hourChipActive: { backgroundColor: colors.accent, borderColor: colors.accent },
+  hourText: { color: colors.text, fontSize: 14, fontWeight: "700" },
   avatarSection: { alignItems: "center", marginBottom: 32 },
   avatarContainer: {
     position: "relative",

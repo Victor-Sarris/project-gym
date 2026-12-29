@@ -47,3 +47,17 @@ export const pwa = {
     };
   },
 };
+
+// Service worker: guarda o app (HTML, JS, ícones e GIFs) para abrir mesmo sem internet.
+// Só no site publicado; em desenvolvimento atrapalharia o recarregamento automático.
+if (
+  Platform.OS === "web" &&
+  typeof window !== "undefined" &&
+  "serviceWorker" in navigator &&
+  !["localhost", "127.0.0.1"].includes(window.location.hostname)
+) {
+  // O código do app pode chegar depois do evento "load"; aí registra na hora
+  const register = () => navigator.serviceWorker.register("/sw.js").catch(() => {});
+  if (document.readyState === "complete") register();
+  else window.addEventListener("load", register);
+}

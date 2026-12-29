@@ -14,13 +14,21 @@ import { Ionicons } from "@expo/vector-icons";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import WorkoutSession from "../components/WorkoutSession";
+import { useToast } from "../components/ui";
+import HistoryScreen from "../pages/HistoryScreen";
 import HomeScreen from "../pages/HomeScreen";
 import LoginScreen from "../pages/LoginScreen";
 import ProfileScreen from "../pages/ProfileScreen";
-import WorkoutCalendar from "../pages/WorkoutCalendar";
 import WorkoutPlanner from "../pages/WorkoutPlanner";
-import { apiService, session, setOnSessionExpired } from "../services/api";
-import { colors, TAB_BAR_HEIGHT } from "../theme";
+import { activeSession, buildSession } from "../services/activeSession";
+import { showAlert } from "../services/alert";
+import { apiService, getErrorMessage, session, setOnSessionExpired } from "../services/api";
+import { flushOutbox } from "../services/offline";
+import "../services/pwa";
+import { syncReminders } from "../services/reminders";
+import { WorkoutSession as Session } from "../services/types";
+import { colors, DAY_FULL, TAB_BAR_HEIGHT } from "../theme";
 
 type Tab = "home" | "workouts" | "history" | "profile";
 type IconName = React.ComponentProps<typeof Ionicons>["name"];
@@ -68,6 +76,41 @@ function MainApp({ onLogout }: { onLogout: () => void }) {
   const [plannerIntent, setPlannerIntent] = useState<{ day?: number; muscle?: string } | null>(null);
   const [keyboardOpen, setKeyboardOpen] = useState(false);
   const pushedHistory = useRef(false);
+  // Modo treino (opcional): fica salvo no aparelho até salvar ou descartar
+  const [workout, setWorkout] = useState<Session | null>(null);
+  const [workoutOpen, setWorkoutOpen] = useState(false);
+  // Muda quando um treino é salvo, para a tela atual recarregar os dados
+  const [dataVersion, setDataVersion] = useState(0);
+  const { toast, showToast } = useToast();
+
+  useEffect(() => {
+    activeSession.load().then(setWorkout);
+    flushOutbox();
+    // Lembretes do celular seguem o plano atual
+    apiService.getWeeklyPlanning().then(syncReminders).catch(() => {});
+  }, []);
+
+  const startWorkout = async (day: number) => {
+    if (workout) {
+      setWorkoutOpen(true); // já tem um em andamento: continua nele
+      return;
+    }
+    try {
+      const [week, progress] = await Promise.all([
+        apiService.getWeeklyPlanning(),
+        apiService.getProgressList().catch(() => []),
+      ]);
+      const plan = week[day];
+      if (!plan?.exercises.length) return showAlert("Treino vazio", "Esse dia não tem exercícios planejados.");
+      const muscles = Array.from(new Set(plan.exercises.map((e) => e.muscleGroup))).join(", ");
+      const next = buildSession(plan, `${DAY_FULL[day]} · ${muscles}`, progress);
+      await activeSession.save(next);
+      setWorkout(next);
+      setWorkoutOpen(true);
+    } catch (error) {
+      showAlert("Erro", getErrorMessage(error, "Não foi possível abrir o treino."));
+    }
+  };
 
   const goTo = (next: Tab) => {
     if (next !== "workouts") setPlannerIntent(null);
@@ -119,6 +162,10 @@ function MainApp({ onLogout }: { onLogout: () => void }) {
     <View style={[styles.container, Platform.OS === "web" && styles.webFrame]}>
       {tab === "home" && (
         <HomeScreen
+          key={dataVersion}
+          activeWorkout={workout}
+          onStartWorkout={startWorkout}
+          onResumeWorkout={() => setWorkoutOpen(true)}
           onOpenProfile={() => goTo("profile")}
           onOpenHistory={() => goTo("history")}
           onOpenPlanner={(intent) => {
@@ -128,10 +175,33 @@ function MainApp({ onLogout }: { onLogout: () => void }) {
         />
       )}
       {tab === "workouts" && (
-        <WorkoutPlanner initialDay={plannerIntent?.day} initialLibraryMuscle={plannerIntent?.muscle ?? null} />
+        <WorkoutPlanner
+          initialDay={plannerIntent?.day}
+          initialLibraryMuscle={plannerIntent?.muscle ?? null}
+          onStartWorkout={startWorkout}
+        />
       )}
-      {tab === "history" && <WorkoutCalendar />}
+      {tab === "history" && <HistoryScreen key={dataVersion} />}
       {tab === "profile" && <ProfileScreen onLogout={onLogout} />}
+
+      {workout && (
+        <WorkoutSession
+          session={workout}
+          visible={workoutOpen}
+          onChange={setWorkout}
+          onMinimize={() => {
+            setWorkoutOpen(false);
+            showToast("Treino pausado. Continue pela tela inicial.");
+          }}
+          onDone={(message) => {
+            setWorkoutOpen(false);
+            setWorkout(null);
+            setDataVersion((v) => v + 1);
+            if (message) showToast(message);
+          }}
+        />
+      )}
+      {toast}
 
       {!keyboardOpen && (
         <View

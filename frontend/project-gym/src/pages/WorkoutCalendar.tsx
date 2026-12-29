@@ -9,10 +9,11 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import BottomSheet from "../components/BottomSheet";
-import { Button, ScreenHeader, Stepper, useBottomSpace, useToast } from "../components/ui";
+import { Button, Stepper, useBottomSpace, useToast } from "../components/ui";
 import { apiService, getErrorMessage } from "../services/api";
 import { showAlert } from "../services/alert";
 import { muscleSummary } from "../services/muscles";
+import { QUEUED_MESSAGE } from "../services/offline";
 import { estimateWorkoutMinutes, formatMinutes } from "../services/workout";
 import { DayPlan } from "../services/types";
 import { colors, radius, TOUCH } from "../theme";
@@ -138,10 +139,10 @@ export default function WorkoutCalendar() {
     }
     setIsSaving(true);
     try {
-      const record = await apiService.confirmWorkout(selectedDate, minutes);
+      const { result: record, queued } = await apiService.confirmWorkout(selectedDate, minutes);
       setCompletedDays((prev) => new Map(prev).set(record.date, record.duration_minutes));
       setModalVisible(false);
-      showToast("Treino registrado");
+      showToast(queued ? QUEUED_MESSAGE : "Treino registrado");
     } catch (error) {
       showAlert("Erro", getErrorMessage(error, "Não foi possível salvar a confirmação."));
     } finally {
@@ -153,14 +154,14 @@ export default function WorkoutCalendar() {
     if (!selectedDate) return;
     setIsSaving(true);
     try {
-      await apiService.undoWorkout(selectedDate);
+      const { queued } = await apiService.undoWorkout(selectedDate);
       setCompletedDays((prev) => {
         const next = new Map(prev);
         next.delete(selectedDate);
         return next;
       });
       setModalVisible(false);
-      showToast("Registro removido");
+      showToast(queued ? QUEUED_MESSAGE : "Registro removido");
     } catch (error) {
       showAlert("Erro", getErrorMessage(error, "Não foi possível desfazer a confirmação."));
     } finally {
@@ -209,7 +210,6 @@ export default function WorkoutCalendar() {
 
   return (
     <View style={styles.container}>
-      <ScreenHeader title="Histórico" subtitle="Toque num dia para registrar o treino" />
       <ScrollView
         contentContainerStyle={[
           styles.scrollContent,

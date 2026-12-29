@@ -3,6 +3,18 @@
 App de treino: monte a semana de treinos com uma biblioteca de 125 exercícios (com GIF e passo a passo),
 registre os dias treinados e veja no mapa muscular o que já foi trabalhado.
 
+O que dá para fazer:
+
+- **Treinos prontos** (Corpo inteiro, ABC, Superior/Inferior, Empurrar/Puxar/Pernas) para começar em um toque
+- **Modo treino** (opcional): um exercício por vez, carga e repetições de cada série, descanso com cronômetro
+  e a tela sempre acesa. Quem não quiser usa só o "Já treinei"
+- **Evolução por exercício:** gráfico de carga, recorde e sugestão de quando aumentar o peso
+- **Corpo e medidas** (opcional): peso, medidas e foto de progresso
+- **Meta semanal** com sequência de semanas batidas, e **lembretes** nos dias de treino (app de celular)
+- **Exercícios próprios**, que só a pessoa vê
+- **Funciona sem internet:** mostra o que já foi carregado e guarda os registros no aparelho até a conexão voltar
+- **Esqueci minha senha** com código de 6 números por e-mail
+
 - **Backend:** Django + Django REST Framework (`backend/`)
 - **App:** Expo / React Native, roda no celular e no navegador (`frontend/project-gym/`)
 - **Produção:** Vercel (backend com Postgres Neon e fotos no Vercel Blob; app web como PWA instalável)
@@ -31,6 +43,10 @@ python manage.py runserver
 
 A API fica em `http://127.0.0.1:8000/api/v1/` e o admin em `http://127.0.0.1:8000/admin/`.
 Localmente o banco é o `backend/db.sqlite3` (não vai para o GitHub).
+Rode `python manage.py migrate` de novo sempre que baixar uma versão nova do código.
+
+No computador, o e-mail de "Esqueci minha senha" não é enviado: ele aparece no terminal do `runserver`,
+com o código.
 
 `carregar_biblioteca` cria ou atualiza os exercícios de `backend/exercises/data/biblioteca.json`.
 Pode rodar quantas vezes quiser; rode de novo sempre que esse arquivo mudar.
@@ -86,6 +102,12 @@ O plano gratuito da Vercel (Hobby) é para uso pessoal, não comercial.
 | `BLOB_STORE_ID` / `BLOB_READ_WRITE_TOKEN` | fotos de perfil (Vercel Blob) |
 | `CORS_ALLOWED_ORIGINS` | só com domínio próprio: sites que podem chamar a API (`project-gym-app*.vercel.app` já é liberado) |
 | `DJANGO_ALLOWED_HOSTS` | só com domínio próprio: domínios extras aceitos pelo Django |
+| `EMAIL_HOST` | servidor SMTP para o "Esqueci minha senha" (ex.: `smtp.gmail.com`). Sem ele, o app avisa que a recuperação de senha não está ativa |
+| `EMAIL_HOST_USER` / `EMAIL_HOST_PASSWORD` | login do e-mail. No Gmail, use uma "senha de app" (Conta Google → Segurança → Senhas de app), não a senha normal |
+| `EMAIL_PORT` / `EMAIL_USE_TLS` | opcionais (padrão `587` e `true`) |
+| `DEFAULT_FROM_EMAIL` | opcional: remetente (padrão: o `EMAIL_HOST_USER`) |
+
+Depois de criar ou mudar uma variável, faça um novo deploy (Deployments → ⋯ → Redeploy) para ela valer.
 
 O endereço da API usado pelo app web fica no `buildCommand` de `frontend/project-gym/vercel.json`.
 
@@ -104,6 +126,7 @@ eas init
 - **App Store:** `eas build -p ios --profile production` e `eas submit -p ios` (Apple Developer Program, anual)
 
 O endereço da API do app de celular fica em `eas.json` e o identificador do app (`com.projectgym.app`) em `app.json`.
+Os lembretes de treino usam notificações locais (`expo-notifications`) e só funcionam no app de celular, não na versão web.
 Troque o identificador antes da primeira publicação na loja, se quiser outro; depois não dá mais.
 
 ## Créditos

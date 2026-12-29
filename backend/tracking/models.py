@@ -16,8 +16,24 @@ class WorkoutRecord(models.Model):
 
 
 class PerformedExercise(models.Model):
+    """Um exercício feito no modo treino (resumo; as séries ficam em PerformedSet)."""
+
     workout_record = models.ForeignKey(WorkoutRecord, on_delete=models.CASCADE, related_name='exercises')
     exercise = models.ForeignKey(Exercise, on_delete=models.CASCADE)
     sets_done = models.PositiveIntegerField()
-    reps_done = models.CharField(max_length=50)
-    weight_used = models.DecimalField(max_digits=5, decimal_places=2)
+    reps_done = models.CharField(max_length=50)  # ex: "10,10,8"
+    weight_used = models.DecimalField(max_digits=5, decimal_places=2)  # maior carga do dia
+    order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ['order', 'id']
+
+
+class PerformedSet(models.Model):
+    performed_exercise = models.ForeignKey(PerformedExercise, on_delete=models.CASCADE, related_name='sets')
+    order = models.PositiveIntegerField(default=0)
+    reps = models.PositiveIntegerField()
+    weight = models.DecimalField(max_digits=6, decimal_places=2, default=0)
+
+    class Meta:
+        ordering = ['order', 'id']

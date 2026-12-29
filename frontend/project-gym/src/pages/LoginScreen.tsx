@@ -21,7 +21,11 @@ interface LoginScreenProps {
 
 export default function LoginScreen({ onAuthenticated }: LoginScreenProps) {
   const insets = useSafeAreaInsets();
-  const [mode, setMode] = useState<"login" | "register">("login");
+  const [mode, setMode] = useState<"login" | "register" | "forgot">("login");
+  // Esqueci a senha: 1) e-mail  2) código + senha nova
+  const [codeSent, setCodeSent] = useState(false);
+  const [code, setCode] = useState("");
+  const [info, setInfo] = useState("");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -32,12 +36,40 @@ export default function LoginScreen({ onAuthenticated }: LoginScreenProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const isRegister = mode === "register";
+  const isForgot = mode === "forgot";
 
-  const switchMode = () => {
-    setMode(isRegister ? "login" : "register");
+  const switchMode = (next: "login" | "register" | "forgot" = isRegister || isForgot ? "login" : "register") => {
+    setMode(next);
     setError("");
+    setInfo("");
     setPassword("");
     setConfirm("");
+    setCode("");
+    setCodeSent(false);
+  };
+
+  const handleForgot = async () => {
+    setError("");
+    if (!email.trim() || !email.includes("@")) return setError("Informe o e-mail da sua conta.");
+    if (codeSent) {
+      if (!/^\d{6}$/.test(code.trim())) return setError("O código tem 6 números.");
+      if (!password) return setError("Crie a senha nova.");
+      if (password !== confirm) return setError("As senhas não conferem.");
+    }
+    setIsSubmitting(true);
+    try {
+      if (!codeSent) {
+        setInfo(await apiService.requestPasswordReset(email.trim()));
+        setCodeSent(true);
+      } else {
+        await apiService.confirmPasswordReset(email.trim(), code.trim(), password);
+        onAuthenticated();
+      }
+    } catch (err) {
+      setError(getErrorMessage(err, codeSent ? "Não foi possível trocar a senha." : "Não foi possível enviar o código."));
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleSubmit = async () => {
@@ -85,13 +117,78 @@ export default function LoginScreen({ onAuthenticated }: LoginScreenProps) {
           <Ionicons name="pulse" size={34} color="#A3FF47" />
           <Text style={styles.brandText}>PROJECT GYM</Text>
         </View>
-        <Text style={styles.title}>{isRegister ? "Criar conta" : "Bem-vindo de volta"}</Text>
+        <Text style={styles.title}>
+          {isForgot ? "Trocar a senha" : isRegister ? "Criar conta" : "Bem-vindo de volta"}
+        </Text>
         <Text style={styles.subtitle}>
-          {isRegister
-            ? "Monte seu treino e acompanhe cada músculo."
-            : "Entre para ver seu mapa muscular e seus treinos."}
+          {isForgot
+            ? codeSent
+              ? "Digite o código que chegou no seu e-mail e crie uma senha nova."
+              : "Vamos mandar um código de 6 números para o e-mail da sua conta."
+            : isRegister
+              ? "Monte seu treino e acompanhe cada músculo."
+              : "Entre para ver seu mapa muscular e seus treinos."}
         </Text>
 
+        {isForgot ? (
+          <>
+            <Field
+              icon="mail-outline"
+              placeholder="E-mail da conta"
+              value={email}
+              onChangeText={setEmail}
+              keyboardType="email-address"
+              autoComplete="email"
+              editable={!codeSent}
+              onSubmitEditing={codeSent ? undefined : handleForgot}
+            />
+            {codeSent && (
+              <>
+                {!!info && <Text style={styles.info}>{info}</Text>}
+                <Field
+                  icon="keypad-outline"
+                  placeholder="Código de 6 números"
+                  value={code}
+                  onChangeText={(t) => setCode(t.replace(/[^0-9]/g, ""))}
+                  keyboardType="number-pad"
+                  autoComplete="one-time-code"
+                  textContentType="oneTimeCode"
+                  maxLength={6}
+                />
+                <Field
+                  icon="lock-closed-outline"
+                  placeholder="Senha nova"
+                  value={password}
+                  onChangeText={setPassword}
+                  secureTextEntry={!showPassword}
+                  autoComplete="new-password"
+                  right={
+                    <TouchableOpacity
+                      onPress={() => setShowPassword((v) => !v)}
+                      accessibilityRole="button"
+                      accessibilityLabel={showPassword ? "Esconder senha" : "Mostrar senha"}
+                      hitSlop={12}
+                      style={{ padding: 6 }}
+                    >
+                      <Ionicons name={showPassword ? "eye-off-outline" : "eye-outline"} size={20} color="#666" />
+                    </TouchableOpacity>
+                  }
+                />
+                <Field
+                  icon="lock-closed-outline"
+                  placeholder="Confirme a senha nova"
+                  value={confirm}
+                  onChangeText={setConfirm}
+                  secureTextEntry={!showPassword}
+                  autoComplete="new-password"
+                  onSubmitEditing={handleForgot}
+                />
+                <Text style={styles.hint}>Mínimo de 8 caracteres, sem ser só números.</Text>
+              </>
+            )}
+          </>
+        ) : (
+          <>
         {isRegister && (
           <Field
             icon="person-outline"
@@ -161,6 +258,8 @@ export default function LoginScreen({ onAuthenticated }: LoginScreenProps) {
             </View>
           </>
         )}
+          </>
+        )}
 
         {!!error && (
           <View style={styles.errorBox}>
@@ -171,21 +270,44 @@ export default function LoginScreen({ onAuthenticated }: LoginScreenProps) {
 
         <TouchableOpacity
           style={[styles.submit, isSubmitting && { opacity: 0.7 }]}
-          onPress={handleSubmit}
+          onPress={isForgot ? handleForgot : handleSubmit}
           disabled={isSubmitting}
           activeOpacity={0.85}
+          accessibilityRole="button"
         >
           {isSubmitting ? (
             <ActivityIndicator color="#101010" />
           ) : (
-            <Text style={styles.submitText}>{isRegister ? "Criar conta" : "Entrar"}</Text>
+            <Text style={styles.submitText}>
+              {isForgot ? (codeSent ? "Trocar senha e entrar" : "Enviar código") : isRegister ? "Criar conta" : "Entrar"}
+            </Text>
           )}
         </TouchableOpacity>
 
-        <TouchableOpacity onPress={switchMode} style={styles.switch}>
+        {mode === "login" && (
+          <TouchableOpacity onPress={() => switchMode("forgot")} style={styles.forgot} accessibilityRole="button">
+            <Text style={styles.forgotText}>Esqueci minha senha</Text>
+          </TouchableOpacity>
+        )}
+        {isForgot && codeSent && (
+          <TouchableOpacity
+            onPress={() => {
+              setCodeSent(false);
+              setCode("");
+              setInfo("");
+              setError("");
+            }}
+            style={styles.forgot}
+            accessibilityRole="button"
+          >
+            <Text style={styles.forgotText}>Não chegou? Mandar de novo</Text>
+          </TouchableOpacity>
+        )}
+
+        <TouchableOpacity onPress={() => switchMode()} style={styles.switch} accessibilityRole="button">
           <Text style={styles.switchText}>
-            {isRegister ? "Já tem conta? " : "Ainda não tem conta? "}
-            <Text style={styles.switchLink}>{isRegister ? "Entrar" : "Criar conta"}</Text>
+            {isForgot ? "Lembrou a senha? " : isRegister ? "Já tem conta? " : "Ainda não tem conta? "}
+            <Text style={styles.switchLink}>{isRegister || isForgot ? "Entrar" : "Criar conta"}</Text>
           </Text>
         </TouchableOpacity>
       </ScrollView>
@@ -289,6 +411,9 @@ const styles = StyleSheet.create({
   },
   submitText: { color: "#101010", fontSize: 16, fontWeight: "800" },
   switch: { alignItems: "center", marginTop: 18, padding: 12 },
+  forgot: { alignItems: "center", marginTop: 10, padding: 10 },
+  forgotText: { color: "#B0B0B0", fontSize: 14, fontWeight: "600", textDecorationLine: "underline" },
+  info: { color: "#A3FF47", fontSize: 13, marginBottom: 14, marginLeft: 4, lineHeight: 18 },
   switchText: { color: "#A0A0A0", fontSize: 15 },
   switchLink: { color: "#A3FF47", fontWeight: "700" },
 });

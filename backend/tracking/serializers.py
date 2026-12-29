@@ -27,3 +27,19 @@ class ConfirmWorkoutSerializer(serializers.Serializer):
 class CalendarQuerySerializer(serializers.Serializer):
     month = serializers.IntegerField(min_value=1, max_value=12)
     year = serializers.IntegerField(min_value=2000, max_value=2100)
+
+
+class SessionSetSerializer(serializers.Serializer):
+    reps = serializers.IntegerField(min_value=0, max_value=500)
+    weight = serializers.FloatField(min_value=0, max_value=9999)
+
+
+class SessionExerciseSerializer(serializers.Serializer):
+    exercise = serializers.IntegerField()
+    sets = SessionSetSerializer(many=True, max_length=50)
+
+
+class WorkoutSessionSerializer(ConfirmWorkoutSerializer):
+    """Treino feito no modo treino: só as séries concluídas vêm do app."""
+
+    exercises = SessionExerciseSerializer(many=True, max_length=40)

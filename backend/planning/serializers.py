@@ -6,21 +6,27 @@ from exercises.models import Exercise
 
 class ExerciseLibrarySerializer(serializers.ModelSerializer):
     demonstration_url = serializers.SerializerMethodField()
+    # Criado pela própria pessoa (pode apagar)
+    is_custom = serializers.SerializerMethodField()
 
     class Meta:
         model = Exercise
         fields = [
             'id', 'name', 'primary_muscle', 'secondary_muscles', 'equipment', 'category',
-            'description', 'demonstration_url',
+            'description', 'demonstration_url', 'is_custom',
         ]
 
     def get_demonstration_url(self, obj):
         return absolute_url(self.context.get('request'), obj.demonstration_url)
 
+    def get_is_custom(self, obj):
+        return obj.owner_id is not None
+
 
 class PlannedExerciseSerializer(serializers.ModelSerializer):
     # Só exercícios ativos da biblioteca podem ser planejados
     exercise = serializers.PrimaryKeyRelatedField(queryset=Exercise.objects.filter(is_active=True))
+    is_custom = serializers.SerializerMethodField()
 
     name = serializers.CharField(source='exercise.name', read_only=True)
     muscleGroup = serializers.CharField(source='exercise.primary_muscle', read_only=True)
@@ -39,7 +45,7 @@ class PlannedExerciseSerializer(serializers.ModelSerializer):
     class Meta:
         model = PlannedExercise
         fields = [
-            'id', 'exercise', 'name', 'muscleGroup', 'secondary_muscles', 'sets', 'reps',
+            'id', 'exercise', 'name', 'muscleGroup', 'secondary_muscles', 'is_custom', 'sets', 'reps',
             'weight', 'restTime', 'equipment', 'category', 'description', 'notes',
             'demonstration_url', 'order', 'day_of_week'
         ]
@@ -47,3 +53,13 @@ class PlannedExerciseSerializer(serializers.ModelSerializer):
 
     def get_demonstration_url(self, obj):
         return absolute_url(self.context.get('request'), obj.exercise.demonstration_url)
+
+    def get_is_custom(self, obj):
+        return obj.exercise.owner_id is not None
+
+    def validate_exercise(self, exercise):
+        # Exercício criado por outra pessoa não pode entrar no seu plano
+        request = self.context.get('request')
+        if exercise.owner_id and (not request or exercise.owner_id != request.user.id):
+            raise serializers.ValidationError('Exercício não encontrado.')
+        return exercise

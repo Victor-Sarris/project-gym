@@ -44,7 +44,7 @@ class Command(BaseCommand):
         # o treino planejado e o histórico passam para o da biblioteca e o antigo some da lista.
         by_name = {normalize(e['nome']): e['id'] for e in entries}
         merged = []
-        for old in Exercise.objects.filter(source_id__isnull=True, is_active=True):
+        for old in Exercise.objects.filter(source_id__isnull=True, owner__isnull=True, is_active=True):
             key = normalize(old.name)
             slug = by_name.get(key) or ALIASES.get(key)
             if not slug:

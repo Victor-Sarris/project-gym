@@ -1,3 +1,4 @@
+from django.db import transaction
 from rest_framework import serializers, status
 from rest_framework.generics import get_object_or_404
 from rest_framework.response import Response
@@ -8,6 +9,7 @@ from exercises.models import Exercise
 
 from .models import PlannedExercise
 from .serializers import ExerciseLibrarySerializer, PlannedExerciseSerializer
+from .templates import TEMPLATES, TEMPLATES_BY_ID
 
 DAYS = ["SEG", "TER", "QUA", "QUI", "SEX", "SÁB", "DOM"]
 FULL_DAYS = ["Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado", "Domingo"]
@@ -26,7 +28,7 @@ class ExerciseLibraryView(APIView):
         muscle = request.query_params.get('muscle', '')
         equipment = request.query_params.get('equipment', '')
 
-        exercises = Exercise.objects.filter(is_active=True).order_by('name')
+        exercises = Exercise.visible_to(request.user).filter(is_active=True).order_by('name')
         if muscle:
             exercises = exercises.filter(primary_muscle__iexact=muscle)
         if equipment:
@@ -107,3 +109,54 @@ class MoveExerciseView(APIView):
 
         exercise.refresh_from_db()
         return Response(PlannedExerciseSerializer(exercise, context={'request': request}).data)
+
+
+# --- Treinos prontos ---
+
+class TemplateListView(APIView):
+    def get(self, request):
+        names = dict(Exercise.objects.filter(source_id__isnull=False).values_list('source_id', 'name'))
+        return Response([
+            {
+                'id': t['id'],
+                'name': t['name'],
+                'level': t['level'],
+                'description': t['description'],
+                'days_per_week': len(t['days']),
+                'days': [
+                    {'day': day, 'title': title, 'exercises': [names.get(slug, slug) for slug, *_ in items]}
+                    for day, (title, items) in sorted(t['days'].items())
+                ],
+            }
+            for t in TEMPLATES
+        ])
+
+
+class ApplyTemplateView(APIView):
+    """Preenche a semana com um treino pronto. mode=replace apaga o plano atual; mode=add soma ao que já tem."""
+
+    @transaction.atomic
+    def post(self, request, template_id):
+        template = TEMPLATES_BY_ID.get(template_id)
+        if not template:
+            return Response({'error': 'Modelo não encontrado.'}, status=status.HTTP_404_NOT_FOUND)
+        mode = request.data.get('mode', 'replace')
+        if mode not in ('replace', 'add'):
+            return Response({'mode': ['Use "replace" ou "add".']}, status=status.HTTP_400_BAD_REQUEST)
+
+        slugs = {slug for _, items in template['days'].values() for slug, *_ in items}
+        exercises = {e.source_id: e for e in Exercise.objects.filter(source_id__in=slugs, is_active=True)}
+        if len(exercises) != len(slugs):
+            return Response({'error': 'A biblioteca de exercícios ainda não foi carregada no servidor.'},
+                            status=status.HTTP_409_CONFLICT)
+
+        if mode == 'replace':
+            PlannedExercise.objects.filter(user=request.user).delete()
+        for day, (_, items) in template['days'].items():
+            start = next_order(request.user, day)
+            PlannedExercise.objects.bulk_create([
+                PlannedExercise(user=request.user, exercise=exercises[slug], day_of_week=day, sets=sets,
+                                reps=reps, rest_time=rest, order=start + i)
+                for i, (slug, sets, reps, rest) in enumerate(items)
+            ])
+        return WeeklyPlanningView().get(request)

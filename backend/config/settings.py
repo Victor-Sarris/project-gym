@@ -80,6 +80,7 @@ INSTALLED_APPS = [
     'planning',
     'tracking',
     'muscle_map',
+    'body',
 ]
 
 REST_FRAMEWORK = {
@@ -228,13 +229,31 @@ STORAGES = {
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
+# Local: os e-mails aparecem no terminal. Produção: SMTP configurado pelas variáveis EMAIL_*
+# (ex.: Gmail com "senha de app": EMAIL_HOST=smtp.gmail.com, EMAIL_HOST_USER, EMAIL_HOST_PASSWORD)
+DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL') or os.environ.get('EMAIL_HOST_USER') or 'nao-responda@projectgym.app'
 if DEBUG:
-    # Em desenvolvimento os e-mails aparecem no terminal; em produção vale o padrão (SMTP)
     MAILERS = {
         'default': {
             'BACKEND': 'django.core.mail.backends.console.EmailBackend',
         },
     }
+elif os.environ.get('EMAIL_HOST'):
+    MAILERS = {
+        'default': {
+            'BACKEND': 'django.core.mail.backends.smtp.EmailBackend',
+            'OPTIONS': {
+                'host': os.environ['EMAIL_HOST'],
+                'port': int(os.environ.get('EMAIL_PORT', '587')),
+                'username': os.environ.get('EMAIL_HOST_USER', ''),
+                'password': os.environ.get('EMAIL_HOST_PASSWORD', ''),
+                'use_tls': env_bool('EMAIL_USE_TLS', True),
+                'timeout': 15,
+            },
+        },
+    }
+# "Esqueci minha senha" só funciona com algum jeito de mandar e-mail
+EMAIL_CONFIGURED = DEBUG or bool(os.environ.get('EMAIL_HOST'))
 
 # Local: qualquer origem. Produção: só o app web publicado (o app do celular não usa CORS)
 CORS_ALLOW_ALL_ORIGINS = DEBUG

@@ -12,7 +12,7 @@ class UserProfileSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ['id', 'username', 'email', 'first_name', 'age', 'weight', 'height', 'sex', 'avatar']
+        fields = ['id', 'username', 'email', 'first_name', 'age', 'weight', 'height', 'sex', 'avatar', 'weekly_goal']
         read_only_fields = ['id', 'username', 'email', 'avatar']
 
     def get_avatar(self, obj):
@@ -26,6 +26,11 @@ class UserProfileSerializer(serializers.ModelSerializer):
         if not value.strip():
             raise serializers.ValidationError("O nome não pode ficar vazio.")
         return value.strip()
+
+    def validate_weekly_goal(self, value):
+        if not 1 <= value <= 7:
+            raise serializers.ValidationError("A meta deve ficar entre 1 e 7 treinos por semana.")
+        return value
 
     def validate_age(self, value):
         if value is not None and not 0 < value < 120:

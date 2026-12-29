@@ -12,6 +12,7 @@ import {
   View,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import * as ImagePicker from "expo-image-picker";
 
 import BottomSheet from "../components/BottomSheet";
 import ExerciseMedia from "../components/ExerciseMedia";
@@ -30,7 +31,8 @@ import {
 import { apiService, getErrorMessage } from "../services/api";
 import { confirmAction, showAlert } from "../services/alert";
 import { EQUIPMENTS, MUSCLE_GROUPS, muscleSummary } from "../services/muscles";
-import { DayPlan, Exercise, LibraryExercise } from "../services/types";
+import { syncReminders } from "../services/reminders";
+import { DayPlan, Exercise, LibraryExercise, WorkoutTemplate } from "../services/types";
 import { estimateWorkoutMinutes } from "../services/workout";
 import { colors, DAY_FULL, DAY_SHORT, radius, TOUCH, weekdayIndex } from "../theme";
 
@@ -58,6 +60,7 @@ interface SelectedExercise {
   category: string;
   description: string;
   demonstration_url?: string | null;
+  is_custom?: boolean;
 }
 
 // Busca sem acento e sem diferença de maiúsculas ("triceps" acha "Tríceps")
@@ -83,9 +86,11 @@ interface WorkoutPlannerProps {
   initialDay?: number;
   /** Abre a biblioteca já filtrada por este grupo muscular */
   initialLibraryMuscle?: string | null;
+  /** Abre o modo treino com os exercícios do dia */
+  onStartWorkout: (day: number) => void;
 }
 
-export default function WorkoutPlanner({ initialDay, initialLibraryMuscle }: WorkoutPlannerProps) {
+export default function WorkoutPlanner({ initialDay, initialLibraryMuscle, onStartWorkout }: WorkoutPlannerProps) {
   const bottomSpace = useBottomSpace();
   // O aviso fica acima do botão flutuante de adicionar
   const { toast, showToast } = useToast(72);
@@ -97,7 +102,7 @@ export default function WorkoutPlanner({ initialDay, initialLibraryMuscle }: Wor
   const [selectedDay, setSelectedDay] = useState(initialDay ?? today);
 
   // Painel de baixo: biblioteca -> configuração
-  const [sheet, setSheet] = useState<"library" | "config" | null>(null);
+  const [sheet, setSheet] = useState<"library" | "config" | "create" | "templates" | null>(null);
   const [cameFromLibrary, setCameFromLibrary] = useState(false);
 
   // Biblioteca (carregada inteira; os filtros rodam no aparelho)
@@ -115,6 +120,16 @@ export default function WorkoutPlanner({ initialDay, initialLibraryMuscle }: Wor
   const [showSteps, setShowSteps] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
 
+  // Exercício próprio
+  const [newName, setNewName] = useState("");
+  const [newMuscle, setNewMuscle] = useState("");
+  const [newEquipment, setNewEquipment] = useState("");
+  const [newPhoto, setNewPhoto] = useState<string | null>(null);
+
+  // Treinos prontos
+  const [templates, setTemplates] = useState<WorkoutTemplate[]>([]);
+  const [openTemplate, setOpenTemplate] = useState<WorkoutTemplate | null>(null);
+
   useEffect(() => {
     apiService
       .getWeeklyPlanning()
@@ -128,6 +143,11 @@ export default function WorkoutPlanner({ initialDay, initialLibraryMuscle }: Wor
     if (initialLibraryMuscle) openLibrary(initialLibraryMuscle);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialLibraryMuscle]);
+
+  // Lembretes do celular acompanham os dias que têm treino
+  useEffect(() => {
+    if (!isLoading) syncReminders(weekData);
+  }, [weekData, isLoading]);
 
   // Trocar de dia volta a lista para o topo
   useEffect(() => {
@@ -186,6 +206,7 @@ export default function WorkoutPlanner({ initialDay, initialLibraryMuscle }: Wor
       category: planned.category || "",
       description: planned.description || "",
       demonstration_url: planned.demonstration_url,
+      is_custom: planned.is_custom,
     });
     setConfig({
       sets: String(planned.sets),
@@ -202,6 +223,104 @@ export default function WorkoutPlanner({ initialDay, initialLibraryMuscle }: Wor
   };
 
   const closeSheet = () => setSheet(null);
+
+  // --- EXERCÍCIO PRÓPRIO ---
+  const openCreate = () => {
+    setNewName(searchQuery.trim());
+    setNewMuscle(filterMuscle);
+    setNewEquipment("");
+    setNewPhoto(null);
+    setSheet("create");
+  };
+
+  const pickNewPhoto = async () => {
+    const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"], quality: 0.7, base64: true });
+    if (result.canceled || !result.assets?.length) return;
+    const asset = result.assets[0];
+    setNewPhoto(asset.base64 ? `data:${asset.mimeType || "image/jpeg"};base64,${asset.base64}` : asset.uri);
+  };
+
+  const createExercise = async () => {
+    if (newName.trim().length < 2) return showAlert("Atenção", "Dê um nome para o exercício.");
+    if (!newMuscle) return showAlert("Atenção", "Escolha o músculo principal.");
+    setIsSaving(true);
+    try {
+      const created = await apiService.createCustomExercise({
+        name: newName.trim(),
+        primary_muscle: newMuscle,
+        secondary_muscles: [],
+        equipment: newEquipment,
+        description: "",
+        ...(newPhoto ? { image: newPhoto } : {}),
+      });
+      setLibrary((items) => [...items, created].sort((a, b) => a.name.localeCompare(b.name, "pt-BR")));
+      pickFromLibrary(created);
+    } catch (error) {
+      showAlert("Erro", getErrorMessage(error, "Não foi possível criar o exercício."));
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const deleteCustom = async () => {
+    if (!selectedExercise?.is_custom) return;
+    const ok = await confirmAction(
+      "Apagar meu exercício",
+      `Apagar "${selectedExercise.name}"? Ele sai da biblioteca e dos seus treinos (o histórico fica).`,
+      "Apagar",
+    );
+    if (!ok) return;
+    try {
+      await apiService.deleteCustomExercise(selectedExercise.id);
+      setLibrary((items) => items.filter((e) => e.id !== selectedExercise.id));
+      await reloadWeek();
+      closeSheet();
+      showToast("Exercício apagado");
+    } catch (error) {
+      showAlert("Erro", getErrorMessage(error, "Não foi possível apagar."));
+    }
+  };
+
+  // --- TREINOS PRONTOS ---
+  const openTemplates = async () => {
+    setOpenTemplate(null);
+    setSheet("templates");
+    if (templates.length === 0) {
+      try {
+        setTemplates(await apiService.getTemplates());
+      } catch (error) {
+        showAlert("Erro", getErrorMessage(error, "Não foi possível carregar os treinos prontos."));
+        closeSheet();
+      }
+    }
+  };
+
+  const weekIsEmpty = weekData.every((d) => d.exercises.length === 0);
+
+  const applyTemplate = async (mode: "replace" | "add") => {
+    if (!openTemplate) return;
+    if (mode === "replace" && !weekIsEmpty) {
+      const ok = await confirmAction(
+        "Substituir a semana",
+        "Os exercícios que você já planejou saem e entra este treino. O histórico não muda.",
+        "Substituir",
+      );
+      if (!ok) return;
+    }
+    setIsSaving(true);
+    try {
+      const week = await apiService.applyTemplate(openTemplate.id, mode);
+      setWeekData(week);
+      const first = week.findIndex((d) => d.exercises.length > 0);
+      setSelectedDay(week[today]?.exercises.length ? today : Math.max(0, first));
+      closeSheet();
+      showToast(`${openTemplate.name} na sua semana`);
+    } catch (error) {
+      showAlert("Erro", getErrorMessage(error, "Não foi possível aplicar o treino."));
+    } finally {
+      setIsSaving(false);
+    }
+  };
 
   const reloadWeek = async () => setWeekData(await apiService.getWeeklyPlanning());
 
@@ -298,7 +417,21 @@ export default function WorkoutPlanner({ initialDay, initialLibraryMuscle }: Wor
   // --- TELA ---
   return (
     <View style={styles.container}>
-      <ScreenHeader title="Treinos" subtitle="Sua semana de treino" />
+      <ScreenHeader
+        title="Treinos"
+        subtitle="Sua semana de treino"
+        right={
+          <TouchableOpacity
+            style={styles.headerButton}
+            onPress={openTemplates}
+            accessibilityRole="button"
+            accessibilityLabel="Treinos prontos"
+          >
+            <Ionicons name="albums-outline" size={18} color={colors.accent} />
+            <Text style={styles.headerButtonText}>Prontos</Text>
+          </TouchableOpacity>
+        }
+      />
 
       {/* Dias da semana */}
       <View style={styles.dayStrip} accessibilityRole="tablist">
@@ -349,6 +482,17 @@ export default function WorkoutPlanner({ initialDay, initialLibraryMuscle }: Wor
             </Text>
             {dayExercises.length > 0 && <Text style={styles.dayMuscles}>{muscleSummary(dayExercises)}</Text>}
           </View>
+          {dayExercises.length > 0 && (
+            <TouchableOpacity
+              style={styles.startButton}
+              onPress={() => onStartWorkout(selectedDay)}
+              accessibilityRole="button"
+              accessibilityLabel={`Começar o treino de ${DAY_FULL[selectedDay]}`}
+            >
+              <Ionicons name="play" size={16} color={colors.onAccent} />
+              <Text style={styles.startButtonText}>Começar</Text>
+            </TouchableOpacity>
+          )}
         </View>
 
         {dayExercises.length === 0 ? (
@@ -356,7 +500,14 @@ export default function WorkoutPlanner({ initialDay, initialLibraryMuscle }: Wor
             icon="bed-outline"
             title="Nada planejado"
             message={`Descanse ou monte o treino de ${DAY_FULL[selectedDay].toLowerCase()}.`}
-            action={<Button label="Adicionar exercício" icon="add" onPress={() => openLibrary()} />}
+            action={
+              <View style={{ gap: 10, alignSelf: "stretch" }}>
+                <Button label="Adicionar exercício" icon="add" onPress={() => openLibrary()} />
+                {weekIsEmpty && (
+                  <Button label="Usar um treino pronto" icon="albums-outline" variant="secondary" onPress={openTemplates} />
+                )}
+              </View>
+            }
           />
         ) : (
           dayExercises.map((item, index) => (
@@ -404,17 +555,50 @@ export default function WorkoutPlanner({ initialDay, initialLibraryMuscle }: Wor
         visible={sheet !== null}
         onClose={closeSheet}
         tall
-        title={sheet === "library" ? "Biblioteca de exercícios" : editing ? "Editar exercício" : "Configurar exercício"}
+        title={
+          sheet === "library"
+            ? "Biblioteca de exercícios"
+            : sheet === "create"
+              ? "Meu exercício"
+              : sheet === "templates"
+                ? openTemplate?.name ?? "Treinos prontos"
+                : editing
+                  ? "Editar exercício"
+                  : "Configurar exercício"
+        }
         subtitle={
           sheet === "library" && library.length > 0
             ? filteredLibrary.length === library.length
               ? `${library.length} exercícios`
               : `${filteredLibrary.length} de ${library.length} exercícios`
-            : undefined
+            : sheet === "templates" && !openTemplate
+              ? "Escolha um e ajuste depois como quiser"
+              : sheet === "templates" && openTemplate
+                ? `${openTemplate.level} · ${openTemplate.days_per_week}x por semana`
+                : undefined
         }
-        onBack={sheet === "config" && cameFromLibrary ? () => setSheet("library") : undefined}
+        onBack={
+          sheet === "config" && cameFromLibrary
+            ? () => setSheet("library")
+            : sheet === "create"
+              ? () => setSheet("library")
+              : sheet === "templates" && openTemplate
+                ? () => setOpenTemplate(null)
+                : undefined
+        }
         footer={
-          sheet === "config" ? (
+          sheet === "create" ? (
+            <Button label="Criar e configurar" icon="checkmark" onPress={createExercise} loading={isSaving} />
+          ) : sheet === "templates" && openTemplate ? (
+            weekIsEmpty ? (
+              <Button label="Usar este treino" icon="checkmark" onPress={() => applyTemplate("replace")} loading={isSaving} />
+            ) : (
+              <View style={{ gap: 8 }}>
+                <Button label="Substituir minha semana" icon="swap-horizontal" onPress={() => applyTemplate("replace")} loading={isSaving} />
+                <Button label="Adicionar ao que já tenho" variant="secondary" onPress={() => applyTemplate("add")} disabled={isSaving} />
+              </View>
+            )
+          ) : sheet === "config" ? (
             <View style={styles.footerRow}>
               {editing && (
                 <Button label="Remover" icon="trash-outline" variant="danger" onPress={remove} style={{ flex: 1 }} />
@@ -508,14 +692,23 @@ export default function WorkoutPlanner({ initialDay, initialLibraryMuscle }: Wor
                         {[item.primary_muscle, item.equipment || "Livre"].join(" · ")}
                       </Text>
                     </View>
+                    {item.is_custom && <Text style={styles.mineTag}>MEU</Text>}
                     <Ionicons name="add-circle" size={30} color={colors.accent} />
                   </TouchableOpacity>
                 )}
+                ListHeaderComponent={
+                  library.length > 0 ? (
+                    <TouchableOpacity style={styles.createRow} onPress={openCreate} accessibilityRole="button">
+                      <Ionicons name="add" size={22} color={colors.accent} />
+                      <Text style={styles.createText}>Criar meu exercício</Text>
+                    </TouchableOpacity>
+                  ) : undefined
+                }
                 ListEmptyComponent={
                   <EmptyState
                     icon="search"
                     title="Nenhum exercício encontrado"
-                    message="Tente outra palavra ou tire algum filtro."
+                    message="Tente outra palavra, tire algum filtro ou crie o seu exercício."
                   />
                 }
                 ListFooterComponent={
@@ -682,7 +875,105 @@ export default function WorkoutPlanner({ initialDay, initialLibraryMuscle }: Wor
               placeholder="Ex: aumentar a carga na próxima semana"
               placeholderTextColor={colors.textFaint}
             />
+
+            {selectedExercise.is_custom && (
+              <TouchableOpacity style={styles.deleteCustom} onPress={deleteCustom} accessibilityRole="button">
+                <Ionicons name="trash-outline" size={18} color={colors.danger} />
+                <Text style={styles.deleteCustomText}>Apagar meu exercício da biblioteca</Text>
+              </TouchableOpacity>
+            )}
           </ScrollView>
+        ) : sheet === "create" ? (
+          <ScrollView contentContainerStyle={styles.configContent} keyboardShouldPersistTaps="handled">
+            <Text style={styles.fieldLabel}>Nome</Text>
+            <TextInput
+              style={styles.input}
+              value={newName}
+              onChangeText={setNewName}
+              placeholder="Ex: Remada na máquina da academia"
+              placeholderTextColor={colors.textFaint}
+              maxLength={80}
+              autoFocus
+            />
+            <Text style={[styles.fieldLabel, { marginTop: 18 }]}>Músculo principal</Text>
+            <View style={[styles.optionWrap, { marginTop: 0 }]}>
+              {MUSCLE_GROUPS.map((m) => (
+                <Chip key={m} label={m} small active={newMuscle === m} onPress={() => setNewMuscle(m)} />
+              ))}
+            </View>
+            <Text style={styles.fieldLabel}>Equipamento (opcional)</Text>
+            <View style={[styles.optionWrap, { marginTop: 0 }]}>
+              {EQUIPMENTS.map((eq) => (
+                <Chip
+                  key={eq}
+                  label={eq}
+                  small
+                  active={newEquipment === eq}
+                  onPress={() => setNewEquipment(newEquipment === eq ? "" : eq)}
+                />
+              ))}
+            </View>
+            <TouchableOpacity style={styles.photoBox} onPress={pickNewPhoto} accessibilityRole="button">
+              {newPhoto ? (
+                <ExerciseMedia url={newPhoto} style={{ width: "100%", height: "100%" }} />
+              ) : (
+                <>
+                  <Ionicons name="camera-outline" size={22} color={colors.textMuted} />
+                  <Text style={styles.photoText}>Foto (opcional)</Text>
+                </>
+              )}
+            </TouchableOpacity>
+            <Text style={styles.createHint}>Só você vê os exercícios que criar.</Text>
+          </ScrollView>
+        ) : sheet === "templates" ? (
+          templates.length === 0 ? (
+            <ActivityIndicator size="large" color={colors.accent} style={{ marginVertical: 40 }} />
+          ) : openTemplate ? (
+            <ScrollView contentContainerStyle={styles.configContent}>
+              <Text style={styles.templateDesc}>{openTemplate.description}</Text>
+              {openTemplate.days.map((d) => (
+                <View key={d.day} style={styles.templateDay}>
+                  <Text style={styles.templateDayTitle}>
+                    {DAY_SHORT[d.day]} · {d.title}
+                  </Text>
+                  <Text style={styles.templateDayList}>{d.exercises.join(" · ")}</Text>
+                </View>
+              ))}
+              <Text style={styles.createHint}>Séries, repetições e descanso já vêm prontos. A carga você ajusta no treino.</Text>
+            </ScrollView>
+          ) : (
+            <ScrollView contentContainerStyle={styles.configContent}>
+              {templates.map((t) => (
+                <TouchableOpacity
+                  key={t.id}
+                  style={styles.templateCard}
+                  onPress={() => setOpenTemplate(t)}
+                  activeOpacity={0.8}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${t.name}, ${t.level}, ${t.days_per_week} vezes por semana`}
+                >
+                  <View style={styles.templateTop}>
+                    <Text style={styles.templateName}>{t.name}</Text>
+                    <Text style={styles.templateFreq}>{t.days_per_week}x/sem</Text>
+                  </View>
+                  <Text style={styles.templateLevel}>{t.level}</Text>
+                  <Text style={styles.templateCardDesc} numberOfLines={2}>
+                    {t.description}
+                  </Text>
+                  <View style={styles.templateDays}>
+                    {DAY_SHORT.map((label, i) => {
+                      const on = t.days.some((d) => d.day === i);
+                      return (
+                        <View key={label} style={[styles.templateDot, on && styles.templateDotOn]}>
+                          <Text style={[styles.templateDotText, on && { color: colors.onAccent }]}>{label}</Text>
+                        </View>
+                      );
+                    })}
+                  </View>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+          )
         ) : null}
       </BottomSheet>
     </View>
@@ -890,4 +1181,97 @@ const styles = StyleSheet.create({
   orderButton: { width: 56, height: 50, alignItems: "center", justifyContent: "center" },
   orderText: { color: colors.text, fontSize: 16, fontWeight: "700" },
   footerRow: { flexDirection: "row", gap: 10 },
+
+  headerButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    height: TOUCH,
+    paddingHorizontal: 14,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: colors.accentBorder,
+    alignSelf: "center",
+  },
+  headerButtonText: { color: colors.accent, fontSize: 14, fontWeight: "800" },
+  startButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    height: TOUCH,
+    paddingHorizontal: 16,
+    borderRadius: radius.pill,
+    backgroundColor: colors.accent,
+    marginLeft: 10,
+  },
+  startButtonText: { color: colors.onAccent, fontSize: 15, fontWeight: "800" },
+  createRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    minHeight: 52,
+    paddingHorizontal: 14,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderStyle: "dashed",
+    borderColor: colors.accentBorder,
+    marginTop: 8,
+    marginBottom: 8,
+  },
+  createText: { color: colors.accent, fontSize: 15, fontWeight: "800" },
+  createHint: { color: colors.textFaint, fontSize: 13, marginTop: 14, lineHeight: 19 },
+  mineTag: {
+    color: colors.accent,
+    fontSize: 10,
+    fontWeight: "800",
+    letterSpacing: 0.5,
+    borderWidth: 1,
+    borderColor: colors.accentBorder,
+    borderRadius: 6,
+    paddingHorizontal: 5,
+    paddingVertical: 2,
+    marginRight: 6,
+  },
+  deleteCustom: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: TOUCH, marginTop: 18 },
+  deleteCustomText: { color: colors.danger, fontSize: 15, fontWeight: "700" },
+  photoBox: {
+    height: 120,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderStyle: "dashed",
+    borderColor: colors.border,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    overflow: "hidden",
+  },
+  photoText: { color: colors.textMuted, fontSize: 14 },
+  templateCard: {
+    backgroundColor: colors.card,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: 14,
+    marginBottom: 10,
+  },
+  templateTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  templateName: { color: colors.text, fontSize: 17, fontWeight: "800", flex: 1 },
+  templateFreq: { color: colors.accent, fontSize: 14, fontWeight: "800" },
+  templateLevel: { color: colors.textFaint, fontSize: 13, fontWeight: "700", marginTop: 2 },
+  templateCardDesc: { color: colors.textMuted, fontSize: 14, lineHeight: 20, marginTop: 6 },
+  templateDays: { flexDirection: "row", gap: 4, marginTop: 12 },
+  templateDot: {
+    flex: 1,
+    height: 26,
+    borderRadius: 13,
+    backgroundColor: colors.surface,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  templateDotOn: { backgroundColor: colors.accent },
+  templateDotText: { color: colors.textFaint, fontSize: 10, fontWeight: "800" },
+  templateDesc: { color: colors.textMuted, fontSize: 15, lineHeight: 22, marginBottom: 8 },
+  templateDay: { borderTopWidth: 1, borderTopColor: colors.border, paddingVertical: 12 },
+  templateDayTitle: { color: colors.text, fontSize: 15, fontWeight: "800" },
+  templateDayList: { color: colors.textMuted, fontSize: 14, lineHeight: 20, marginTop: 4 },
 });

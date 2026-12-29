@@ -48,23 +48,36 @@ class MuscleMapView(APIView):
             else:
                 status, last_trained_text = "recovering", f"Há {days_ago} dias"
 
-            # O usuário confirmou o dia: usamos o que estava planejado para aquele dia da semana
-            # (record.date.weekday() retorna 0 para Segunda, 6 para Domingo)
-            planned_for_day = PlannedExercise.objects.filter(
-                user=user, day_of_week=record.date.weekday()
-            ).select_related('exercise')
+            # Treino feito no modo treino: usa o que foi feito de verdade (séries, repetições e carga).
+            # Só marcou o dia como feito: usa o que estava planejado para aquele dia da semana
+            # (record.date.weekday() retorna 0 para Segunda, 6 para Domingo).
+            performed = list(record.exercises.select_related('exercise').prefetch_related('sets'))
+            if performed:
+                items = [
+                    (pe.exercise, sum(s.reps * float(s.weight) for s in pe.sets.all()))
+                    for pe in performed
+                ]
+            else:
+                planned_for_day = PlannedExercise.objects.filter(
+                    user=user, day_of_week=record.date.weekday()
+                ).select_related('exercise')
+                # Volume estimado: séries x repetições x carga
+                items = [
+                    (plan.exercise, plan.sets * parse_reps(plan.reps) * float(plan.weight_used))
+                    for plan in planned_for_day
+                ]
 
             # Agrupa para não sobrescrever se o usuário treinou Peito e Tríceps no mesmo dia
             worked = {}
-            for plan in planned_for_day:
-                primary = muscle_key(plan.exercise.primary_muscle)
-                secondary = {muscle_key(m) for m in (plan.exercise.secondary_muscles or [])}
+            for exercise, volume in items:
+                primary = muscle_key(exercise.primary_muscle)
+                secondary = {muscle_key(m) for m in (exercise.secondary_muscles or [])}
                 for key in {primary, *secondary} - {None}:
                     data = worked.setdefault(key, {"exercises": 0, "volume": 0})
                     data["exercises"] += 1
                     if key == primary:
-                        # Volume estimado: séries x repetições x carga (só no músculo principal)
-                        data["volume"] += plan.sets * parse_reps(plan.reps) * float(plan.weight_used)
+                        # O volume conta só no músculo principal
+                        data["volume"] += volume
 
             # Só marca se nenhum treino mais recente já marcou esse músculo
             for key, data in worked.items():

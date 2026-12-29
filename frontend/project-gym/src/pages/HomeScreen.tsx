@@ -15,11 +15,14 @@ import Avatar from "../components/Avatar";
 import BottomSheet from "../components/BottomSheet";
 import MuscleMap from "../components/MuscleMap";
 import { STATUS_COLORS } from "../components/muscleMap.data";
-import { Button, Stepper, textStyles, useBottomSpace, useToast } from "../components/ui";
+import { Button, OfflineNotice, Stepper, textStyles, useBottomSpace, useToast } from "../components/ui";
+import { sessionTotals } from "../services/activeSession";
 import { apiService, getErrorMessage } from "../services/api";
 import { confirmAction, showAlert } from "../services/alert";
 import { MUSCLE_KEY_TO_GROUP, muscleSummary } from "../services/muscles";
-import { DayPlan, MuscleData, UserProfile } from "../services/types";
+import { QUEUED_MESSAGE } from "../services/offline";
+import { syncReminders } from "../services/reminders";
+import { DayPlan, MuscleData, UserProfile, WeekSummary, WorkoutSession } from "../services/types";
 import { estimateWorkoutMinutes, formatMinutes } from "../services/workout";
 import { colors, DAY_SHORT, dateKey, radius, weekdayIndex } from "../theme";
 
@@ -40,13 +43,24 @@ function currentWeekKeys(now: Date) {
 }
 
 interface HomeScreenProps {
+  /** Treino em andamento no modo treino (se houver) */
+  activeWorkout: WorkoutSession | null;
+  onStartWorkout: (day: number) => void;
+  onResumeWorkout: () => void;
   onOpenProfile: () => void;
   /** Abre a aba Treinos num dia (0 = segunda) ou com a biblioteca filtrada por um grupo */
   onOpenPlanner: (intent: { day?: number; muscle?: string }) => void;
   onOpenHistory: () => void;
 }
 
-export default function HomeScreen({ onOpenProfile, onOpenPlanner, onOpenHistory }: HomeScreenProps) {
+export default function HomeScreen({
+  activeWorkout,
+  onStartWorkout,
+  onResumeWorkout,
+  onOpenProfile,
+  onOpenPlanner,
+  onOpenHistory,
+}: HomeScreenProps) {
   const insets = useSafeAreaInsets();
   const bottomSpace = useBottomSpace();
   const { toast, showToast } = useToast();
@@ -56,6 +70,7 @@ export default function HomeScreen({ onOpenProfile, onOpenPlanner, onOpenHistory
   const [week, setWeek] = useState<DayPlan[]>([]);
   // Treinos confirmados nesta semana: data -> minutos
   const [done, setDone] = useState<Map<string, number | null>>(new Map());
+  const [summary, setSummary] = useState<WeekSummary | null>(null);
   const [selectedMuscleId, setSelectedMuscleId] = useState("peitoral");
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -80,6 +95,8 @@ export default function HomeScreen({ onOpenProfile, onOpenPlanner, onOpenHistory
     setUser(profile);
     setMuscleData(map);
     setWeek(plan);
+    syncReminders(plan);
+    apiService.getSummary().then(setSummary).catch(() => {});
     setDone(
       new Map(
         calendars
@@ -124,7 +141,9 @@ export default function HomeScreen({ onOpenProfile, onOpenPlanner, onOpenHistory
   const estimate = estimateWorkoutMinutes(todayPlan);
   const doneToday = done.has(todayKey);
   const doneMinutes = done.get(todayKey);
-  const plannedDays = week.filter((d) => d.exercises.length > 0).length;
+  const goal = summary?.weekly_goal ?? user?.weekly_goal ?? 3;
+  // A semana atual só conta na sequência quando a meta é batida
+  const streak = summary ? summary.streak_weeks + (done.size >= goal && summary.this_week < goal ? 1 : 0) : 0;
   const selectedMuscle = muscleData[selectedMuscleId];
   const firstName = user?.first_name?.split(" ")[0] || "atleta";
 
@@ -140,11 +159,14 @@ export default function HomeScreen({ onOpenProfile, onOpenPlanner, onOpenHistory
     }
     setIsSaving(true);
     try {
-      const record = await apiService.confirmWorkout(todayKey, minutes);
-      setDone((prev) => new Map(prev).set(record.date, record.duration_minutes));
+      const { result, queued } = await apiService.confirmWorkout(todayKey, minutes);
+      setDone((prev) => new Map(prev).set(result.date, result.duration_minutes));
       setFinishOpen(false);
-      showToast("Treino registrado. Mandou bem!");
-      apiService.getMuscleMap().then(setMuscleData).catch(() => {});
+      showToast(queued ? QUEUED_MESSAGE : "Treino registrado. Mandou bem!");
+      if (!queued) {
+        apiService.getMuscleMap().then(setMuscleData).catch(() => {});
+        apiService.getSummary().then(setSummary).catch(() => {});
+      }
     } catch (error) {
       showAlert("Erro", getErrorMessage(error, "Não foi possível registrar o treino."));
     } finally {
@@ -156,13 +178,17 @@ export default function HomeScreen({ onOpenProfile, onOpenPlanner, onOpenHistory
     const ok = await confirmAction("Desfazer", "Tirar o registro do treino de hoje?", "Desfazer");
     if (!ok) return;
     try {
-      await apiService.undoWorkout(todayKey);
+      const { queued } = await apiService.undoWorkout(todayKey);
       setDone((prev) => {
         const next = new Map(prev);
         next.delete(todayKey);
         return next;
       });
-      apiService.getMuscleMap().then(setMuscleData).catch(() => {});
+      if (queued) showToast(QUEUED_MESSAGE);
+      else {
+        apiService.getMuscleMap().then(setMuscleData).catch(() => {});
+        apiService.getSummary().then(setSummary).catch(() => {});
+      }
     } catch (error) {
       showAlert("Erro", getErrorMessage(error, "Não foi possível desfazer."));
     }
@@ -186,11 +212,34 @@ export default function HomeScreen({ onOpenProfile, onOpenPlanner, onOpenHistory
             <Text style={styles.hello} numberOfLines={1}>
               {greeting(now.getHours())}, {firstName}
             </Text>
+            <OfflineNotice />
           </View>
           <TouchableOpacity onPress={onOpenProfile} accessibilityRole="button" accessibilityLabel="Abrir perfil" hitSlop={8}>
             <Avatar uri={user?.avatar} name={user?.first_name || user?.username} size={46} />
           </TouchableOpacity>
         </View>
+
+        {/* Treino em andamento (modo treino minimizado) */}
+        {activeWorkout && (
+          <TouchableOpacity
+            style={styles.activeBanner}
+            onPress={onResumeWorkout}
+            activeOpacity={0.85}
+            accessibilityRole="button"
+            accessibilityLabel="Continuar o treino em andamento"
+          >
+            <View style={styles.activeIcon}>
+              <Ionicons name="barbell" size={20} color={colors.onAccent} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.activeTitle}>Treino em andamento</Text>
+              <Text style={styles.activeMeta} numberOfLines={1}>
+                {activeWorkout.dayTitle} · {sessionTotals(activeWorkout).sets} séries feitas
+              </Text>
+            </View>
+            <Text style={styles.activeAction}>Continuar</Text>
+          </TouchableOpacity>
+        )}
 
         {/* Treino de hoje */}
         <View style={[styles.todayCard, doneToday && styles.todayCardDone]}>
@@ -239,7 +288,7 @@ export default function HomeScreen({ onOpenProfile, onOpenPlanner, onOpenHistory
           )}
 
           <View style={styles.todayActions}>
-            {todayPlan.length > 0 ? (
+            {todayPlan.length > 0 && doneToday ? (
               <>
                 <Button
                   label="Ver treino"
@@ -247,12 +296,26 @@ export default function HomeScreen({ onOpenProfile, onOpenPlanner, onOpenHistory
                   onPress={() => onOpenPlanner({ day: todayIndex })}
                   style={{ flex: 1 }}
                 />
-                {doneToday ? (
-                  <Button label="Desfazer" variant="ghost" onPress={undoToday} style={{ flex: 1 }} />
-                ) : (
-                  <Button label="Concluir" icon="checkmark" onPress={openFinish} style={{ flex: 1.3 }} />
-                )}
+                <Button label="Desfazer" variant="ghost" onPress={undoToday} style={{ flex: 1 }} />
               </>
+            ) : todayPlan.length > 0 ? (
+              <View style={{ flex: 1, gap: 10 }}>
+                <Button
+                  label={activeWorkout ? "Continuar treino" : "Começar treino"}
+                  icon="play"
+                  onPress={() => (activeWorkout ? onResumeWorkout() : onStartWorkout(todayIndex))}
+                />
+                <View style={{ flexDirection: "row", gap: 10 }}>
+                  <Button
+                    label="Ver treino"
+                    variant="secondary"
+                    compact
+                    onPress={() => onOpenPlanner({ day: todayIndex })}
+                    style={{ flex: 1 }}
+                  />
+                  <Button label="Já treinei" variant="secondary" compact icon="checkmark" onPress={openFinish} style={{ flex: 1 }} />
+                </View>
+              </View>
             ) : (
               <>
                 <Button
@@ -276,10 +339,12 @@ export default function HomeScreen({ onOpenProfile, onOpenPlanner, onOpenHistory
         <TouchableOpacity style={styles.weekCard} onPress={onOpenHistory} activeOpacity={0.8}>
           <View style={styles.weekTop}>
             <Text style={textStyles.section}>Esta semana</Text>
-            <Text style={styles.weekCount}>
-              {done.size} {plannedDays > 0 ? `de ${plannedDays} ` : ""}
-              {done.size === 1 && plannedDays === 0 ? "treino" : "treinos"}
+            <Text style={[styles.weekCount, done.size >= goal && { color: colors.accent }]}>
+              {done.size} de {goal} {goal === 1 ? "treino" : "treinos"}
             </Text>
+          </View>
+          <View style={styles.goalTrack}>
+            <View style={[styles.goalFill, { width: `${Math.min(100, (100 * done.size) / goal)}%` }]} />
           </View>
           <View style={styles.weekRow}>
             {weekKeys.map((key, i) => {
@@ -308,6 +373,20 @@ export default function HomeScreen({ onOpenProfile, onOpenPlanner, onOpenHistory
                 </View>
               );
             })}
+          </View>
+          <View style={styles.streakRow}>
+            <Ionicons
+              name={streak > 0 ? "flame" : "flag-outline"}
+              size={16}
+              color={streak > 0 ? "#FF9F43" : colors.textFaint}
+            />
+            <Text style={styles.streakText}>
+              {done.size >= goal
+                ? `Meta da semana batida!${streak > 1 ? ` ${streak} semanas seguidas.` : ""}`
+                : streak > 0
+                  ? `${streak} ${streak === 1 ? "semana seguida" : "semanas seguidas"} na meta. Faltam ${goal - done.size}.`
+                  : `Meta: ${goal} ${goal === 1 ? "treino" : "treinos"} por semana`}
+            </Text>
           </View>
         </TouchableOpacity>
 
@@ -427,8 +506,35 @@ const styles = StyleSheet.create({
     padding: 18,
     marginTop: 14,
   },
-  weekTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 14 },
-  weekCount: { color: colors.accent, fontSize: 14, fontWeight: "800" },
+  weekTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 10 },
+  weekCount: { color: colors.textMuted, fontSize: 14, fontWeight: "800" },
+  goalTrack: { height: 4, borderRadius: 2, backgroundColor: colors.border, marginBottom: 14, overflow: "hidden" },
+  goalFill: { height: 4, borderRadius: 2, backgroundColor: colors.accent },
+  streakRow: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 14 },
+  streakText: { color: colors.textMuted, fontSize: 13, fontWeight: "600", flex: 1 },
+  activeBanner: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    backgroundColor: colors.accentSoft,
+    borderWidth: 1,
+    borderColor: colors.accentBorder,
+    borderRadius: radius.lg,
+    padding: 12,
+    marginBottom: 12,
+    minHeight: 60,
+  },
+  activeIcon: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: colors.accent,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  activeTitle: { color: colors.text, fontSize: 15, fontWeight: "800" },
+  activeMeta: { color: colors.textMuted, fontSize: 13, marginTop: 1 },
+  activeAction: { color: colors.accent, fontSize: 15, fontWeight: "800" },
   weekRow: { flexDirection: "row", justifyContent: "space-between" },
   weekDay: { alignItems: "center", gap: 6, flex: 1 },
   weekDot: {

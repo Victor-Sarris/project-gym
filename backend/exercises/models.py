@@ -1,4 +1,6 @@
+from django.conf import settings
 from django.db import models
+from django.db.models import Q
 
 # Os nomes precisam bater com o mapa muscular (muscle_map/views.py)
 MUSCLE_CHOICES = [
@@ -34,6 +36,15 @@ class Exercise(models.Model):
     category = models.CharField(max_length=100, blank=True)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
+    # Exercício criado por um usuário no app (só ele vê). Vazio = biblioteca/admin, todos veem.
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, null=True, blank=True, related_name='custom_exercises'
+    )
 
     def __str__(self):
         return self.name
+
+    @classmethod
+    def visible_to(cls, user):
+        """Biblioteca + os exercícios que a própria pessoa criou."""
+        return cls.objects.filter(Q(owner__isnull=True) | Q(owner=user))

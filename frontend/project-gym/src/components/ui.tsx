@@ -15,7 +15,60 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { network } from "../services/offline";
 import { colors, radius, TAB_BAR_HEIGHT, TOUCH } from "../theme";
+
+/** Está sem internet? Quantos registros esperam para ser enviados? */
+export function useNetworkStatus() {
+  const [, refresh] = useState(0);
+  useEffect(() => network.subscribe(() => refresh((n) => n + 1)), []);
+  return { offline: network.isOffline(), pending: network.pending().length };
+}
+
+/** Aviso discreto embaixo do título quando o app está sem internet ou com envios pendentes. */
+export function OfflineNotice() {
+  const { offline, pending } = useNetworkStatus();
+  if (!offline && !pending) return null;
+  const waiting = pending ? `${pending} ${pending === 1 ? "registro aguardando" : "registros aguardando"} envio` : "";
+  return (
+    <View style={styles.offline} accessibilityLiveRegion="polite">
+      <Ionicons name={offline ? "cloud-offline-outline" : "cloud-upload-outline"} size={15} color="#FFC857" />
+      <Text style={styles.offlineText}>
+        {offline ? `Sem internet${waiting ? ` · ${waiting}` : " · mostrando o que está salvo"}` : `Enviando: ${waiting}`}
+      </Text>
+    </View>
+  );
+}
+
+/** Abas dentro de uma tela (ex.: Calendário · Evolução · Corpo). */
+export function SegmentedControl<T extends string>({
+  options,
+  value,
+  onChange,
+}: {
+  options: { value: T; label: string }[];
+  value: T;
+  onChange: (value: T) => void;
+}) {
+  return (
+    <View style={styles.segmented} accessibilityRole="tablist">
+      {options.map((o) => {
+        const active = o.value === value;
+        return (
+          <TouchableOpacity
+            key={o.value}
+            style={[styles.segment, active && styles.segmentActive]}
+            onPress={() => onChange(o.value)}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: active }}
+          >
+            <Text style={[styles.segmentText, active && styles.segmentTextActive]}>{o.label}</Text>
+          </TouchableOpacity>
+        );
+      })}
+    </View>
+  );
+}
 
 /** Espaço que a barra de abas ocupa embaixo (para o conteúdo não ficar escondido atrás dela). */
 export function useBottomSpace() {
@@ -82,6 +135,7 @@ export function ScreenHeader({
           {title}
         </Text>
         {!!subtitle && <Text style={styles.screenSubtitle}>{subtitle}</Text>}
+        <OfflineNotice />
       </View>
       {right}
     </View>
@@ -360,6 +414,23 @@ const styles = StyleSheet.create({
     paddingVertical: 0,
   },
   stepperUnit: { color: colors.textFaint, fontSize: 13, marginLeft: 2 },
+
+  offline: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 6 },
+  offlineText: { color: "#FFC857", fontSize: 13, fontWeight: "600", flexShrink: 1 },
+  segmented: {
+    flexDirection: "row",
+    backgroundColor: colors.card,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: 4,
+    marginHorizontal: 16,
+    marginBottom: 8,
+  },
+  segment: { flex: 1, height: 38, borderRadius: radius.sm, alignItems: "center", justifyContent: "center" },
+  segmentActive: { backgroundColor: colors.accent },
+  segmentText: { color: colors.textMuted, fontSize: 14, fontWeight: "700" },
+  segmentTextActive: { color: colors.onAccent },
 
   toast: {
     position: "absolute",

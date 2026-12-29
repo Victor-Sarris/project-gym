@@ -14,6 +14,7 @@ urlpatterns = [
         path('', include('planning.urls')),
         path('', include('tracking.urls')),
         path('', include('muscle_map.urls')),
+        path('', include('body.urls')),
     ])),
 
     # Documentação

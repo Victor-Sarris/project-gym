@@ -12,6 +12,7 @@ export interface UserProfile {
   height: number | null;
   sex: Sex;
   avatar: string | null;
+  weekly_goal: number;
 }
 
 export interface MuscleData {
@@ -37,6 +38,7 @@ export interface Exercise {
   secondary_muscles?: string[];
   category?: string;
   description?: string;
+  is_custom?: boolean;
 }
 
 // Exercício da biblioteca (GET /planning/library/)
@@ -49,6 +51,7 @@ export interface LibraryExercise {
   category: string;
   description: string;
   demonstration_url: string | null;
+  is_custom?: boolean;
 }
 
 export interface DayPlan {
@@ -66,6 +69,84 @@ export interface WorkoutRecord {
   duration_minutes: number | null;
   notes: string;
 }
+
+// --- Modo treino ---
+export interface SessionSet {
+  reps: string; // texto para dar para digitar
+  weight: string;
+  done: boolean;
+}
+export interface SessionExercise {
+  exercise: number;
+  name: string;
+  muscleGroup: string;
+  demonstration_url?: string | null;
+  targetSets: number;
+  targetReps: string;
+  restTime: string;
+  sets: SessionSet[];
+}
+export interface WorkoutSession {
+  date: string;
+  startedAt: number;
+  dayTitle: string;
+  current: number;
+  exercises: SessionExercise[];
+}
+
+// --- Evolução ---
+export interface ProgressItem {
+  exercise: number;
+  name: string;
+  primary_muscle: string;
+  demonstration_url: string | null;
+  sessions: number;
+  last_date: string;
+  last_weight: number;
+  best_weight: number;
+}
+export interface ProgressPoint {
+  date: string;
+  best_weight: number;
+  best_reps: number;
+  volume: number;
+  total_reps: number;
+  est_1rm: number;
+  sets: { reps: number; weight: number }[];
+}
+export interface ProgressDetail {
+  exercise: { id: number; name: string; primary_muscle: string; demonstration_url: string | null };
+  planned: { sets: number; reps: string; weight: number } | null;
+  points: ProgressPoint[];
+  record: { reps: number; weight: number; date: string } | null;
+  suggestion: string | null;
+}
+export interface WeekSummary {
+  weekly_goal: number;
+  this_week: number;
+  streak_weeks: number;
+  best_streak_weeks: number;
+}
+
+// --- Treinos prontos ---
+export interface WorkoutTemplate {
+  id: string;
+  name: string;
+  level: string;
+  description: string;
+  days_per_week: number;
+  days: { day: number; title: string; exercises: string[] }[];
+}
+
+// --- Corpo e medidas ---
+export const MEASUREMENT_FIELDS = ["weight", "body_fat", "waist", "chest", "hip", "arm", "thigh"] as const;
+export type MeasurementField = (typeof MEASUREMENT_FIELDS)[number];
+export type BodyMeasurement = {
+  id: number;
+  date: string;
+  notes: string;
+  photo: string | null;
+} & Record<MeasurementField, number | null>;
 
 export interface RegisterData {
   name: string;

@@ -1,12 +1,19 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from "axios";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
-  UserProfile,
-  MuscleData,
+  BodyMeasurement,
   DayPlan,
-  WorkoutRecord,
+  LibraryExercise,
+  MuscleData,
+  ProgressDetail,
+  ProgressItem,
   RegisterData,
+  UserProfile,
+  WeekSummary,
+  WorkoutRecord,
+  WorkoutTemplate,
 } from "./types";
+import { cached, clearOfflineData, network, PendingOp, sendOrQueue, setOutboxRunner } from "./offline";
 
 // Mude para o IP da sua máquina se for testar no celular físico
 export const API_URL =
@@ -92,9 +99,7 @@ api.interceptors.response.use(
 export function getErrorMessage(error: unknown, fallback: string): string {
   const err = error as AxiosError<any>;
   if (!err?.response) {
-    return err?.request
-      ? "Não foi possível conectar ao servidor. Verifique se o backend está rodando."
-      : fallback;
+    return err?.request ? "Sem conexão com a internet. Tente de novo quando a conexão voltar." : fallback;
   }
   const data = err.response.data;
   if (typeof data === "string") return fallback;
@@ -120,13 +125,22 @@ export const apiService = {
   },
   logout: async (): Promise<void> => {
     await session.clear();
+    await clearOfflineData();
+  },
+  /** Manda um código de 6 dígitos para o e-mail. */
+  requestPasswordReset: async (email: string): Promise<string> => {
+    const response = await api.post("/auth/password-reset/", { email });
+    return response.data.detail;
+  },
+  /** Troca a senha com o código e já entra no app. */
+  confirmPasswordReset: async (email: string, code: string, password: string): Promise<void> => {
+    const response = await api.post("/auth/password-reset/confirm/", { email, code, password });
+    await session.save(response.data.access, response.data.refresh);
   },
 
   // --- PERFIL ---
-  getProfile: async (): Promise<UserProfile> => {
-    const response = await api.get("/users/profile/");
-    return response.data;
-  },
+  getProfile: (): Promise<UserProfile> =>
+    cached("profile", async () => (await api.get("/users/profile/")).data),
   updateProfile: async (data: Partial<UserProfile>): Promise<UserProfile> => {
     const response = await api.patch("/users/profile/", data);
     return response.data;
@@ -141,24 +155,33 @@ export const apiService = {
   },
 
   // --- MAPA MUSCULAR ---
-  getMuscleMap: async (): Promise<Record<string, MuscleData>> => {
-    const response = await api.get("/muscle-map/");
-    return response.data;
-  },
+  getMuscleMap: (): Promise<Record<string, MuscleData>> =>
+    cached("muscle-map", async () => (await api.get("/muscle-map/")).data),
 
   // --- BIBLIOTECA DE EXERCÍCIOS ---
-  getExerciseLibrary: async (search = "", muscle = "", equipment = "") => {
-    const response = await api.get("/planning/library/", {
-      params: { search, muscle, equipment },
-    });
-    return response.data;
+  getExerciseLibrary: (): Promise<LibraryExercise[]> =>
+    cached("library", async () => (await api.get("/planning/library/")).data),
+  createCustomExercise: async (data: {
+    name: string;
+    primary_muscle: string;
+    secondary_muscles: string[];
+    equipment: string;
+    description: string;
+    image?: string;
+  }): Promise<LibraryExercise> => (await api.post("/exercises/", data)).data,
+  deleteCustomExercise: async (id: number): Promise<void> => {
+    await api.delete(`/exercises/${id}/`);
   },
 
+  // --- TREINOS PRONTOS ---
+  getTemplates: (): Promise<WorkoutTemplate[]> =>
+    cached("templates", async () => (await api.get("/planning/templates/")).data),
+  applyTemplate: async (id: string, mode: "replace" | "add"): Promise<DayPlan[]> =>
+    (await api.post(`/planning/templates/${id}/apply/`, { mode })).data,
+
   // --- PLANEJAMENTO (KANBAN) ---
-  getWeeklyPlanning: async (): Promise<DayPlan[]> => {
-    const response = await api.get("/planning/weekly/");
-    return response.data;
-  },
+  getWeeklyPlanning: (): Promise<DayPlan[]> =>
+    cached("weekly", async () => (await api.get("/planning/weekly/")).data),
   saveExercise: async (dayId: string, exercise: any): Promise<any> => {
     const response = await api.post("/planning/exercises/", {
       ...exercise,
@@ -187,26 +210,93 @@ export const apiService = {
   },
 
   // --- CALENDÁRIO ---
-  getCalendar: async (
-    month: number,
-    year: number,
-  ): Promise<WorkoutRecord[]> => {
-    const response = await api.get("/tracking/calendar/", {
-      params: { month, year },
-    });
-    return response.data;
+  getCalendar: async (month: number, year: number): Promise<WorkoutRecord[]> => {
+    const records: WorkoutRecord[] = await cached(
+      `calendar-${year}-${month}`,
+      async () => (await api.get("/tracking/calendar/", { params: { month, year } })).data,
+    );
+    // O que ainda está na fila (sem internet) já aparece no calendário
+    const prefix = `${year}-${String(month).padStart(2, "0")}-`;
+    const byDate = new Map(records.map((r) => [r.date, r]));
+    for (const op of network.pending()) {
+      if (!op.date.startsWith(prefix) || op.kind === "measurement") continue;
+      if (op.kind === "undo") byDate.delete(op.date);
+      else byDate.set(op.date, fakeRecord(op.date, op.payload.duration_minutes));
+    }
+    return [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
   },
-  confirmWorkout: async (
-    date: string,
-    durationMinutes: number | null,
-  ): Promise<WorkoutRecord> => {
-    const response = await api.post("/tracking/confirm/", {
-      date,
-      duration_minutes: durationMinutes,
-    });
-    return response.data;
+  confirmWorkout: async (date: string, durationMinutes: number | null) => {
+    const payload = { date, duration_minutes: durationMinutes };
+    return sendOrQueue(
+      { kind: "confirm", date, payload },
+      async (): Promise<WorkoutRecord> => (await api.post("/tracking/confirm/", payload)).data,
+      () => fakeRecord(date, durationMinutes),
+    );
   },
-  undoWorkout: async (date: string): Promise<void> => {
-    await api.delete("/tracking/confirm/", { params: { date } });
+  undoWorkout: async (date: string) =>
+    sendOrQueue(
+      { kind: "undo", date, payload: { date } },
+      async () => {
+        await api.delete("/tracking/confirm/", { params: { date } });
+      },
+      () => undefined,
+    ),
+  /** Treino do modo treino (só as séries feitas). */
+  saveSession: async (payload: {
+    date: string;
+    duration_minutes: number;
+    exercises: { exercise: number; sets: { reps: number; weight: number }[] }[];
+  }) =>
+    sendOrQueue(
+      { kind: "session", date: payload.date, payload },
+      async (): Promise<WorkoutRecord> => (await api.post("/tracking/sessions/", payload)).data,
+      () => fakeRecord(payload.date, payload.duration_minutes),
+    ),
+
+  // --- EVOLUÇÃO E META ---
+  getProgressList: (): Promise<ProgressItem[]> =>
+    cached("progress", async () => (await api.get("/tracking/progress/")).data),
+  getProgress: (exerciseId: number): Promise<ProgressDetail> =>
+    cached(`progress-${exerciseId}`, async () => (await api.get(`/tracking/progress/${exerciseId}/`)).data),
+  getSummary: (): Promise<WeekSummary> =>
+    cached("summary", async () => (await api.get("/tracking/summary/")).data),
+
+  // --- CORPO E MEDIDAS ---
+  getMeasurements: async (): Promise<BodyMeasurement[]> => {
+    const items: BodyMeasurement[] = await cached(
+      "measurements",
+      async () => (await api.get("/body/measurements/")).data,
+    );
+    const byDate = new Map(items.map((m) => [m.date, m]));
+    for (const op of network.pending()) {
+      if (op.kind === "measurement") byDate.set(op.date, { ...byDate.get(op.date), ...op.payload, id: -1, photo: null });
+    }
+    return [...byDate.values()].sort((a, b) => b.date.localeCompare(a.date));
+  },
+  saveMeasurement: async (payload: Partial<BodyMeasurement> & { date: string }) =>
+    sendOrQueue(
+      { kind: "measurement", date: payload.date, payload },
+      async (): Promise<BodyMeasurement> => (await api.post("/body/measurements/", payload)).data,
+      () => ({ id: -1, photo: null, notes: "", ...payload }) as BodyMeasurement,
+    ),
+  uploadMeasurementPhoto: async (id: number, dataUrl: string): Promise<BodyMeasurement> =>
+    (await api.post(`/body/measurements/${id}/photo/`, { image: dataUrl })).data,
+  deleteMeasurement: async (id: number): Promise<void> => {
+    await api.delete(`/body/measurements/${id}/`);
   },
 };
+
+function fakeRecord(date: string, duration: number | null): WorkoutRecord {
+  return { id: -1, date, confirmed: true, duration_minutes: duration, notes: "" };
+}
+
+// Quem envia a fila quando a internet volta
+setOutboxRunner(async (op: PendingOp) => {
+  if (op.kind === "confirm") await api.post("/tracking/confirm/", op.payload);
+  else if (op.kind === "undo") {
+    await api.delete("/tracking/confirm/", { params: { date: op.date } }).catch((error) => {
+      if (error?.response?.status !== 404) throw error; // já não existia: tudo certo
+    });
+  } else if (op.kind === "session") await api.post("/tracking/sessions/", op.payload);
+  else if (op.kind === "measurement") await api.post("/body/measurements/", op.payload);
+});
