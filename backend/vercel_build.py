@@ -1,8 +1,8 @@
 """Roda no build da Vercel, a cada deploy.
 
 1. Aplica as migrações no Postgres.
-2. Na primeira vez (banco sem usuários), importa dados-iniciais.json,
-   que o publicar-backend.bat gera a partir do banco local.
+2. Se existir dados-iniciais.json e o banco estiver sem usuários, importa os dados
+   (gerado com "python manage.py exportar_dados dados-iniciais.json").
 3. Cria/atualiza a biblioteca de exercícios (exercises/data/biblioteca.json).
 """
 import os

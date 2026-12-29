@@ -43,7 +43,7 @@ ON_VERCEL = os.environ.get('VERCEL') == '1'
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-# Em produção a chave vem da variável DJANGO_SECRET_KEY (veja PUBLICAR.md)
+# Em produção a chave vem da variável DJANGO_SECRET_KEY (veja o README.md)
 LOCAL_DEV_SECRET_KEY = 'django-insecure-xjgn=y*^a#585e*%_-e)b#ppu@&b1-9rru40c!)8d#aj#5tb23'
 
 # SECURITY WARNING: don't run with debug turned on in production!

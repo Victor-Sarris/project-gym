@@ -2,4 +2,3 @@ node_modules
 .expo
 dist
 .env.local
-scripts/proxy-porta-unica.js

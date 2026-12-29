@@ -30,17 +30,32 @@ yarn-error.*
 .DS_Store
 *.pem
 
-# local env files
-.env*.local
-
 # typescript
 *.tsbuildinfo
 
 example
 
-# generated native folders
-/ios
-/android
+# generated native folders (app)
+frontend/project-gym/ios/
+frontend/project-gym/android/
 
-.vercel
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Dados locais (ficam só no seu PC; a produção usa o Postgres e o Blob da Vercel)
+*.sqlite3
+backend/media/
+backend/staticfiles/
+backend/conta-de-teste.txt
+backend/dados-iniciais.json
+
+# Segredos e configurações locais
 .env*
+.vercel
+
+# Logs, IDE e pastas de apoio
+*.log
+.idea/
+Claude outputs/
