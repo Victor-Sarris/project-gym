@@ -4,26 +4,31 @@ Três partes, cada uma no seu lugar:
 
 | Parte | Onde fica | Como publica |
 | --- | --- | --- |
-| Backend (Django) | Vercel, projeto `project-gym-api` | `publicar-backend.bat` |
-| App web | Vercel, projeto `project-gym-app` | `publicar-web.bat` |
+| Backend (Django) | Vercel, projeto `project-gym-api` (pasta `backend`) | `git push` na `main` |
+| App web | Vercel, projeto `project-gym-app` (pasta `frontend/project-gym`) | `git push` na `main` |
 | App de celular | Play Store / App Store (via Expo EAS) | comandos `eas` abaixo |
+
+Os dois projetos da Vercel estão ligados ao repositório `Victor-Sarris/project-gym`: cada envio para a
+branch `main` publica sozinho. O `publicar.bat` faz o commit e o push para você. Cada projeto só é
+publicado de novo quando a pasta dele muda no commit.
 
 O plano gratuito da Vercel (Hobby) é para uso pessoal, não comercial. Para vender ou usar numa empresa, a Vercel pede o plano Pro.
 
 ## 1. Backend
 
-Dê duplo clique em `publicar-backend.bat`. Na primeira vez ele:
+A configuração inicial já foi feita. Se um dia precisar refazer (projeto novo na Vercel), o
+`publicar-backend.bat` faz tudo de novo:
 
 1. Faz login na Vercel (abre o navegador).
 2. Cria o projeto `project-gym-api`.
 3. Gera a chave secreta do Django (`DJANGO_SECRET_KEY`).
 4. Cria o banco Postgres gratuito no Neon. **Aqui você aceita os termos do Neon no terminal.**
 5. Cria o armazenamento das fotos (Vercel Blob, público).
-6. Exporta seus dados locais (usuários, exercícios, planejamento, treinos; sem a conta de teste) e publica.
+6. Publica (commit + push pelo `publicar.bat`).
 
 No build da Vercel, `backend/vercel_build.py` aplica as migrações, importa os dados se o banco estiver vazio
 e cria/atualiza a biblioteca de exercícios (125 exercícios com GIF; os GIFs saem pela CDN da Vercel em `/static/`).
-Nas próximas vezes o script só publica de novo (os dados de produção não são sobrescritos).
+Os dados de produção nunca são sobrescritos pelo banco local (o `db.sqlite3` nem vai para o GitHub).
 
 ### Variáveis de ambiente (Vercel → projeto → Settings → Environment Variables)
 
@@ -39,7 +44,8 @@ O admin do Django fica em `https://SEU-BACKEND/admin/` (mesmo usuário e senha d
 
 ## 2. App web
 
-Confira se o `buildCommand` de `frontend/project-gym/vercel.json` aponta para o endereço do backend (`EXPO_PUBLIC_API_URL=...`) e dê duplo clique em `publicar-web.bat`.
+O `buildCommand` de `frontend/project-gym/vercel.json` define o endereço do backend (`EXPO_PUBLIC_API_URL=...`).
+Publica junto com o backend, no mesmo `git push`.
 
 ## 3. App de celular (Expo EAS)
 

@@ -1,6 +1,6 @@
 @echo off
 setlocal EnableExtensions
-title Project Gym - Publicar backend na Vercel
+title Project Gym - Configurar e publicar o backend na Vercel
 cd /d "%~dp0backend"
 set "VC=npx --yes vercel@latest"
 set "ENVLIST=%TEMP%\project-gym-env.txt"
@@ -52,23 +52,11 @@ if errorlevel 1 (
 )
 
 echo.
-echo === [6/6] Copiando seus dados e publicando ===
-rem Exporta o banco local; o build da Vercel importa so se o banco de la estiver vazio
-".venv\Scripts\python.exe" manage.py exportar_dados dados-iniciais.json || goto :erro
-echo Publicando (leva alguns minutos)...
-call %VC% deploy --prod --yes > "%~dp0deploy-backend.log" 2>&1
-set "RC=%errorlevel%"
-if exist dados-iniciais.json del dados-iniciais.json
-type "%~dp0deploy-backend.log"
-if not "%RC%"=="0" goto :erro
-
-echo.
-echo ============================================================
-echo  Backend publicado! O endereco aparece acima (linha Aliased
-echo  ou Production). Teste: ENDERECO/api/v1/planning/library/
-echo ============================================================
-pause
-exit /b 0
+echo === [6/6] Publicando ===
+rem A Vercel publica o backend a cada envio para o GitHub (pasta backend\).
+rem O banco de producao ja tem os seus dados; nada do banco local vai junto.
+call "%~dp0publicar.bat"
+exit /b %errorlevel%
 
 :erro
 echo.
