@@ -39,6 +39,10 @@ export interface Exercise {
   category?: string;
   description?: string;
   is_custom?: boolean;
+  // Cardio (corrida, bike, natação...): meta em tempo e distância
+  is_cardio?: boolean;
+  duration_minutes?: number | null;
+  distance_km?: number | null;
 }
 
 // Exercício da biblioteca (GET /planning/library/)
@@ -52,6 +56,7 @@ export interface LibraryExercise {
   description: string;
   demonstration_url: string | null;
   is_custom?: boolean;
+  is_cardio?: boolean;
 }
 
 export interface DayPlan {
@@ -85,6 +90,17 @@ export interface SessionExercise {
   targetReps: string;
   restTime: string;
   sets: SessionSet[];
+  // Cardio: em vez de séries, tempo e distância
+  cardio?: {
+    duration: string;
+    distance: string;
+    targetDuration: number;
+    targetDistance: number | null;
+    done: boolean;
+    // Cronômetro opcional (esteira, bike...): tempo acumulado e quando foi ligado
+    timerMs?: number;
+    timerStartedAt?: number | null;
+  };
 }
 export interface WorkoutSession {
   date: string;
@@ -104,6 +120,11 @@ export interface ProgressItem {
   last_date: string;
   last_weight: number;
   best_weight: number;
+  is_cardio?: boolean;
+  last_duration?: number;
+  last_distance?: number | null;
+  best_duration?: number;
+  best_distance?: number;
 }
 export interface ProgressPoint {
   date: string;
@@ -114,12 +135,25 @@ export interface ProgressPoint {
   est_1rm: number;
   sets: { reps: number; weight: number }[];
 }
+export interface CardioPoint {
+  date: string;
+  duration: number;
+  distance: number | null;
+  pace: number | null; // minutos por km
+}
 export interface ProgressDetail {
-  exercise: { id: number; name: string; primary_muscle: string; demonstration_url: string | null };
+  exercise: { id: number; name: string; primary_muscle: string; demonstration_url: string | null; is_cardio?: false };
   planned: { sets: number; reps: string; weight: number } | null;
   points: ProgressPoint[];
   record: { reps: number; weight: number; date: string } | null;
   suggestion: string | null;
+}
+export interface CardioProgressDetail {
+  exercise: { id: number; name: string; primary_muscle: string; demonstration_url: string | null; is_cardio: true };
+  planned: { duration_minutes: number | null; distance_km: number | null } | null;
+  points: CardioPoint[];
+  record: { duration: number; distance: number | null; date: string } | null;
+  suggestion: null;
 }
 export interface WeekSummary {
   weekly_goal: number;

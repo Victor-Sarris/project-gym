@@ -28,6 +28,26 @@ export function buildSession(day: DayPlan, title: string, progress: ProgressItem
     dayTitle: title,
     current: 0,
     exercises: day.exercises.map((e) => {
+      if (e.is_cardio) {
+        const duration = e.duration_minutes || 30;
+        return {
+          exercise: e.exercise,
+          name: e.name,
+          muscleGroup: e.muscleGroup,
+          demonstration_url: e.demonstration_url,
+          targetSets: 1,
+          targetReps: e.reps,
+          restTime: "",
+          sets: [],
+          cardio: {
+            duration: String(duration),
+            distance: e.distance_km ? formatNumber(e.distance_km) : "",
+            targetDuration: duration,
+            targetDistance: e.distance_km ?? null,
+            done: false,
+          },
+        };
+      }
       const weight = last.get(e.exercise) || Number(e.weight) || 0;
       return {
         exercise: e.exercise,
@@ -49,16 +69,21 @@ export function buildSession(day: DayPlan, title: string, progress: ProgressItem
 
 export const toNumber = (text: string) => Number((text || "0").replace(",", ".")) || 0;
 
-/** Séries feitas e volume (kg × repetições) do treino. */
+/** Séries feitas, volume (kg × repetições) e minutos de cardio do treino. */
 export function sessionTotals(session: WorkoutSession) {
   let sets = 0;
   let volume = 0;
+  let cardioMinutes = 0;
   for (const ex of session.exercises) {
+    if (ex.cardio) {
+      if (ex.cardio.done) cardioMinutes += toNumber(ex.cardio.duration);
+      continue;
+    }
     for (const s of ex.sets) {
       if (!s.done) continue;
       sets += 1;
       volume += toNumber(s.reps) * toNumber(s.weight);
     }
   }
-  return { sets, volume: Math.round(volume) };
+  return { sets, volume: Math.round(volume), cardioMinutes: Math.round(cardioMinutes) };
 }

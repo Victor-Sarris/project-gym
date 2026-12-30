@@ -11,7 +11,7 @@ type Section = "calendar" | "progress" | "body";
 
 const SUBTITLES: Record<Section, string> = {
   calendar: "Toque num dia para registrar o treino",
-  progress: "Sua carga em cada exercício",
+  progress: "Sua evolução em cada exercício",
   body: "Peso e medidas (opcional)",
 };
 

@@ -23,6 +23,9 @@ class PerformedExercise(models.Model):
     sets_done = models.PositiveIntegerField()
     reps_done = models.CharField(max_length=50)  # ex: "10,10,8"
     weight_used = models.DecimalField(max_digits=5, decimal_places=2)  # maior carga do dia
+    # Cardio: tempo e distância feitos (musculação deixa vazio)
+    duration_minutes = models.PositiveIntegerField(null=True, blank=True)
+    distance_km = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
     order = models.PositiveIntegerField(default=0)
 
     class Meta:

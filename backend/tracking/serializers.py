@@ -36,7 +36,10 @@ class SessionSetSerializer(serializers.Serializer):
 
 class SessionExerciseSerializer(serializers.Serializer):
     exercise = serializers.IntegerField()
-    sets = SessionSetSerializer(many=True, max_length=50)
+    sets = SessionSetSerializer(many=True, max_length=50, required=False, default=list)
+    # Cardio: tempo e distância no lugar das séries
+    duration_minutes = serializers.IntegerField(required=False, allow_null=True, min_value=0, max_value=1440)
+    distance_km = serializers.FloatField(required=False, allow_null=True, min_value=0, max_value=999.99)
 
 
 class WorkoutSessionSerializer(ConfirmWorkoutSerializer):

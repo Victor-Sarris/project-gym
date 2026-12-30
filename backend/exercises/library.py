@@ -12,6 +12,8 @@ from django.conf import settings
 from muscle_map.muscles import strip_accents
 
 DATA_FILE = Path(__file__).with_name('data') / 'biblioteca.json'
+# Cardio (corrida, bicicleta, natação...): sem GIF, o app desenha um ícone ("icon:<nome>")
+CARDIO_FILE = Path(__file__).with_name('data') / 'cardio.json'
 GIF_PATH = 'exercises/gifs/{}.gif'
 
 # Nomes que já existiam no app (cadastrados à mão) -> exercício da biblioteca.
@@ -40,8 +42,17 @@ def normalize(text):
 
 
 def load_entries():
-    with open(DATA_FILE, encoding='utf-8') as f:
-        return json.load(f)['exercicios']
+    entries = []
+    for path in (DATA_FILE, CARDIO_FILE):
+        with open(path, encoding='utf-8') as f:
+            entries += json.load(f)['exercicios']
+    return entries
+
+
+def demo_url(entry):
+    if entry.get('icone'):
+        return f"icon:{entry['icone']}"
+    return gif_url(entry['id'])
 
 
 def gif_url(slug):

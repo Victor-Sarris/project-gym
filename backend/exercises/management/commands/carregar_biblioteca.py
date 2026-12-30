@@ -1,7 +1,7 @@
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
-from exercises.library import ALIASES, gif_url, load_entries, normalize
+from exercises.library import ALIASES, demo_url, load_entries, normalize
 from exercises.models import Exercise
 
 
@@ -27,7 +27,7 @@ class Command(BaseCommand):
                 'secondary_muscles': entry['secundarios'],
                 'equipment': entry['equipamento'],
                 'category': entry['categoria'],
-                'demonstration_url': gif_url(entry['id']),
+                'demonstration_url': demo_url(entry),
                 'is_active': True,
             }
             exercise, was_created = Exercise.objects.get_or_create(source_id=entry['id'], defaults=fields)

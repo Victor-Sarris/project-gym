@@ -17,10 +17,29 @@ export function parseRestSeconds(text?: string): number {
   return n <= 10 ? n * 60 : n; // "2" = 2 minutos, "90" = 90 segundos
 }
 
-/** Estimativa em minutos: ~40 s por série + descanso entre séries + 5 min de aquecimento. */
+const num = (n: number) => String(Math.round(n * 100) / 100).replace(".", ",");
+
+/** Meta do exercício em texto: "4 × 8-12" ou, no cardio, "30 min · 5 km". */
+export function exerciseTarget(e: Pick<Exercise, "sets" | "reps" | "is_cardio" | "duration_minutes" | "distance_km">) {
+  if (e.is_cardio) {
+    const parts = [`${e.duration_minutes || 30} min`];
+    if (e.distance_km) parts.push(`${num(e.distance_km)} km`);
+    return parts.join(" · ");
+  }
+  return `${e.sets}×${e.reps}`;
+}
+
+/** 5.5 min/km -> "5:30/km" */
+export function formatPace(minutesPerKm: number) {
+  const total = Math.round(minutesPerKm * 60);
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}/km`;
+}
+
+/** Estimativa em minutos: ~40 s por série + descanso entre séries + 5 min de aquecimento. Cardio: o tempo planejado. */
 export function estimateWorkoutMinutes(exercises: Exercise[]): number {
   if (!exercises.length) return 0;
   const seconds = exercises.reduce((total, e) => {
+    if (e.is_cardio) return total + (e.duration_minutes || 30) * 60;
     const sets = Math.max(1, Number(e.sets) || 1);
     return total + sets * 40 + (sets - 1) * parseRestSeconds(e.restTime);
   }, 0);

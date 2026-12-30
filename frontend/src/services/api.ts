@@ -2,6 +2,7 @@ import axios, { AxiosError, InternalAxiosRequestConfig } from "axios";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   BodyMeasurement,
+  CardioProgressDetail,
   DayPlan,
   LibraryExercise,
   MuscleData,
@@ -16,8 +17,11 @@ import {
 import { cached, clearOfflineData, network, PendingOp, sendOrQueue, setOutboxRunner } from "./offline";
 
 // Mude para o IP da sua máquina se for testar no celular físico
+// Sem a variável: no desenvolvimento usa o backend local; no app publicado (APK, atualização
+// automática) usa o servidor de produção, para nunca sair um app apontando para 127.0.0.1
 export const API_URL =
-  process.env.EXPO_PUBLIC_API_URL || "http://127.0.0.1:8000/api/v1";
+  process.env.EXPO_PUBLIC_API_URL ||
+  (__DEV__ ? "http://127.0.0.1:8000/api/v1" : "https://project-gym-api.vercel.app/api/v1");
 
 const TOKEN_KEY = "@ProjectGym:token";
 const REFRESH_KEY = "@ProjectGym:refresh";
@@ -245,7 +249,12 @@ export const apiService = {
   saveSession: async (payload: {
     date: string;
     duration_minutes: number;
-    exercises: { exercise: number; sets: { reps: number; weight: number }[] }[];
+    exercises: {
+      exercise: number;
+      sets: { reps: number; weight: number }[];
+      duration_minutes?: number;
+      distance_km?: number | null;
+    }[];
   }) =>
     sendOrQueue(
       { kind: "session", date: payload.date, payload },
@@ -256,7 +265,7 @@ export const apiService = {
   // --- EVOLUÇÃO E META ---
   getProgressList: (): Promise<ProgressItem[]> =>
     cached("progress", async () => (await api.get("/tracking/progress/")).data),
-  getProgress: (exerciseId: number): Promise<ProgressDetail> =>
+  getProgress: (exerciseId: number): Promise<ProgressDetail | CardioProgressDetail> =>
     cached(`progress-${exerciseId}`, async () => (await api.get(`/tracking/progress/${exerciseId}/`)).data),
   getSummary: (): Promise<WeekSummary> =>
     cached("summary", async () => (await api.get("/tracking/summary/")).data),

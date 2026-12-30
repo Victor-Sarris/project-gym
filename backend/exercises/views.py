@@ -54,6 +54,9 @@ class CustomExerciseView(APIView):
         exercise = Exercise.objects.create(owner=request.user, category='Meu exercício', **serializer.validated_data)
         if image:
             serializer.save_image(exercise, image)
+        elif exercise.is_cardio:
+            exercise.demonstration_url = 'icon:heart'
+            exercise.save(update_fields=['demonstration_url'])
         return Response(ExerciseLibrarySerializer(exercise, context={'request': request}).data,
                         status=status.HTTP_201_CREATED)
 

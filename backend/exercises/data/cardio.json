@@ -1,0 +1,190 @@
+{
+  "versao": 1,
+  "fonte": "Exercícios de cardio escritos para o Project Gym. Os ícones são desenhos próprios do app (frontend/src/components/CardioIcon.tsx).",
+  "exercicios": [
+    {
+      "id": "cardio-corrida",
+      "nome": "Corrida (rua)",
+      "grupo": "Cardio",
+      "secundarios": ["Quadríceps", "Posterior de coxa", "Panturrilhas", "Glúteos"],
+      "equipamento": "Ao ar livre",
+      "categoria": "Cardio",
+      "icone": "run",
+      "passos": [
+        "Comece com 5 minutos de caminhada ou trote leve para aquecer.",
+        "Corra com o tronco levemente inclinado para a frente e os ombros soltos.",
+        "Pise com o pé embaixo do corpo, sem dar passadas longas demais.",
+        "Mantenha um ritmo em que ainda dá para falar frases curtas.",
+        "Termine com alguns minutos de caminhada para desacelerar."
+      ]
+    },
+    {
+      "id": "cardio-esteira",
+      "nome": "Corrida na esteira",
+      "grupo": "Cardio",
+      "secundarios": ["Quadríceps", "Posterior de coxa", "Panturrilhas", "Glúteos"],
+      "equipamento": "Esteira",
+      "categoria": "Cardio",
+      "icone": "run",
+      "passos": [
+        "Suba com a esteira parada e prenda a chave de segurança na roupa.",
+        "Comece caminhando e aumente a velocidade aos poucos.",
+        "Corra no meio da lona, sem segurar no apoio.",
+        "Deixe 1% de inclinação para ficar parecido com correr na rua.",
+        "Reduza a velocidade aos poucos antes de descer."
+      ]
+    },
+    {
+      "id": "cardio-caminhada",
+      "nome": "Caminhada",
+      "grupo": "Cardio",
+      "secundarios": ["Quadríceps", "Panturrilhas", "Glúteos"],
+      "equipamento": "Ao ar livre",
+      "categoria": "Cardio",
+      "icone": "walk",
+      "passos": [
+        "Caminhe em ritmo firme, um pouco mais rápido que o normal.",
+        "Mantenha a cabeça erguida e o abdômen levemente contraído.",
+        "Balance os braços dobrados na altura da cintura.",
+        "Pise primeiro com o calcanhar e role até a ponta do pé."
+      ]
+    },
+    {
+      "id": "cardio-caminhada-inclinada",
+      "nome": "Caminhada inclinada na esteira",
+      "grupo": "Cardio",
+      "secundarios": ["Glúteos", "Posterior de coxa", "Panturrilhas"],
+      "equipamento": "Esteira",
+      "categoria": "Cardio",
+      "icone": "walk",
+      "passos": [
+        "Prenda a chave de segurança e comece com a esteira plana.",
+        "Aumente a inclinação aos poucos (entre 5% e 12%).",
+        "Caminhe sem segurar no apoio, com passos firmes.",
+        "Se precisar segurar para aguentar, baixe a inclinação ou a velocidade."
+      ]
+    },
+    {
+      "id": "cardio-bicicleta",
+      "nome": "Bicicleta (rua)",
+      "grupo": "Cardio",
+      "secundarios": ["Quadríceps", "Glúteos", "Panturrilhas"],
+      "equipamento": "Bicicleta",
+      "categoria": "Cardio",
+      "icone": "bike",
+      "passos": [
+        "Ajuste o banco: com o pedal embaixo, a perna fica quase esticada.",
+        "Use capacete e escolha um caminho seguro.",
+        "Pedale em ritmo constante, usando as marchas nas subidas.",
+        "Mantenha os ombros relaxados e os cotovelos levemente dobrados."
+      ]
+    },
+    {
+      "id": "cardio-bike-ergometrica",
+      "nome": "Bicicleta ergométrica",
+      "grupo": "Cardio",
+      "secundarios": ["Quadríceps", "Glúteos", "Panturrilhas"],
+      "equipamento": "Bicicleta ergométrica",
+      "categoria": "Cardio",
+      "icone": "bike",
+      "passos": [
+        "Ajuste a altura do banco: com o pedal embaixo, a perna fica quase esticada.",
+        "Comece com carga leve por 3 a 5 minutos para aquecer.",
+        "Aumente a carga até sentir esforço, mantendo a pedalada redonda.",
+        "Não balance o quadril no banco; se balançar, baixe a carga."
+      ]
+    },
+    {
+      "id": "cardio-natacao",
+      "nome": "Natação",
+      "grupo": "Cardio",
+      "secundarios": ["Costas", "Ombros", "Peito"],
+      "equipamento": "Piscina",
+      "categoria": "Cardio",
+      "icone": "swim",
+      "passos": [
+        "Aqueça com 1 ou 2 piscinas em ritmo leve.",
+        "Mantenha o corpo esticado e alinhado na superfície da água.",
+        "Solte o ar dentro da água e puxe o ar de lado, sem levantar a cabeça.",
+        "Alterne trechos mais fortes com trechos leves se cansar.",
+        "Anote a distância pelo número de piscinas (piscina comum tem 25 m)."
+      ]
+    },
+    {
+      "id": "cardio-remo",
+      "nome": "Remo ergômetro",
+      "grupo": "Cardio",
+      "secundarios": ["Costas", "Quadríceps", "Bíceps"],
+      "equipamento": "Remo ergômetro",
+      "categoria": "Cardio",
+      "icone": "row",
+      "passos": [
+        "Prenda os pés na plataforma e segure o puxador com os braços esticados.",
+        "Empurre com as pernas primeiro, depois incline o tronco um pouco para trás.",
+        "Por último, puxe o puxador até a parte de baixo do peito.",
+        "Volte na ordem inversa: braços, tronco e, por fim, dobre as pernas."
+      ]
+    },
+    {
+      "id": "cardio-eliptico",
+      "nome": "Elíptico (transport)",
+      "grupo": "Cardio",
+      "secundarios": ["Quadríceps", "Glúteos", "Ombros"],
+      "equipamento": "Elíptico",
+      "categoria": "Cardio",
+      "icone": "elliptical",
+      "passos": [
+        "Suba com os pés inteiros nos pedais e segure as alças móveis.",
+        "Empurre e puxe as alças junto com o movimento das pernas.",
+        "Mantenha o tronco ereto, sem se apoiar no painel.",
+        "Ajuste a resistência para conseguir manter o ritmo até o fim."
+      ]
+    },
+    {
+      "id": "cardio-corda",
+      "nome": "Pular corda",
+      "grupo": "Cardio",
+      "secundarios": ["Panturrilhas", "Ombros", "Quadríceps"],
+      "equipamento": "Corda",
+      "categoria": "Cardio",
+      "icone": "rope",
+      "passos": [
+        "A corda deve chegar perto das axilas quando você pisa no meio dela.",
+        "Gire a corda com os punhos, com os cotovelos perto do corpo.",
+        "Dê pulos baixos, caindo na ponta dos pés.",
+        "Comece com blocos curtos (30 a 60 segundos) e descanse entre eles."
+      ]
+    },
+    {
+      "id": "cardio-escada",
+      "nome": "Escada (simulador ou de verdade)",
+      "grupo": "Cardio",
+      "secundarios": ["Glúteos", "Quadríceps", "Panturrilhas"],
+      "equipamento": "Simulador de escada",
+      "categoria": "Cardio",
+      "icone": "stairs",
+      "passos": [
+        "Suba apoiando o pé inteiro em cada degrau.",
+        "Mantenha o tronco ereto e use o apoio só para equilíbrio.",
+        "Escolha um ritmo que dê para manter sem parar.",
+        "Na escada de verdade, desça com calma para descansar as pernas."
+      ]
+    },
+    {
+      "id": "cardio-hiit",
+      "nome": "Tiros (treino intervalado)",
+      "grupo": "Cardio",
+      "secundarios": ["Quadríceps", "Posterior de coxa", "Glúteos"],
+      "equipamento": "Ao ar livre",
+      "categoria": "Cardio",
+      "icone": "hiit",
+      "passos": [
+        "Aqueça por 5 minutos em ritmo leve.",
+        "Faça um tiro forte de 20 a 40 segundos (corrida, bike, remo ou corda).",
+        "Recupere em ritmo leve pelo dobro do tempo do tiro.",
+        "Repita de 6 a 10 vezes e termine com 5 minutos leves.",
+        "Coloque na duração o tempo total, com aquecimento e recuperação."
+      ]
+    }
+  ]
+}

@@ -33,7 +33,7 @@ import { confirmAction, showAlert } from "../services/alert";
 import { EQUIPMENTS, MUSCLE_GROUPS, muscleSummary } from "../services/muscles";
 import { syncReminders } from "../services/reminders";
 import { DayPlan, Exercise, LibraryExercise, WorkoutTemplate } from "../services/types";
-import { estimateWorkoutMinutes } from "../services/workout";
+import { estimateWorkoutMinutes, exerciseTarget } from "../services/workout";
 import { colors, DAY_FULL, DAY_SHORT, radius, TOUCH, weekdayIndex } from "../theme";
 
 const CREDITS_URL = "https://github.com/everkinetic/data";
@@ -47,8 +47,19 @@ interface ConfigForm {
   weight: string;
   restTime: string;
   notes: string;
+  // Cardio
+  duration: string;
+  distance: string;
 }
-const DEFAULT_CONFIG: ConfigForm = { sets: "3", reps: "10-12", weight: "0", restTime: "1 min", notes: "" };
+const DEFAULT_CONFIG: ConfigForm = {
+  sets: "3",
+  reps: "10-12",
+  weight: "0",
+  restTime: "1 min",
+  notes: "",
+  duration: "30",
+  distance: "",
+};
 
 // Exercício aberto no painel (da biblioteca ou de um cartão do plano)
 interface SelectedExercise {
@@ -61,6 +72,7 @@ interface SelectedExercise {
   description: string;
   demonstration_url?: string | null;
   is_custom?: boolean;
+  is_cardio?: boolean;
 }
 
 // Busca sem acento e sem diferença de maiúsculas ("triceps" acha "Tríceps")
@@ -77,9 +89,11 @@ const splitSteps = (description?: string) =>
     .filter(Boolean);
 
 const exerciseMeta = (e: Exercise) =>
-  [`${e.sets} × ${e.reps}`, Number(e.weight) > 0 ? `${formatNumber(Number(e.weight))} kg` : null, e.restTime]
-    .filter(Boolean)
-    .join(" · ");
+  e.is_cardio
+    ? exerciseTarget(e)
+    : [`${e.sets} × ${e.reps}`, Number(e.weight) > 0 ? `${formatNumber(Number(e.weight))} kg` : null, e.restTime]
+        .filter(Boolean)
+        .join(" · ");
 
 interface WorkoutPlannerProps {
   /** Dia aberto ao entrar (0 = segunda). Padrão: hoje. */
@@ -207,6 +221,7 @@ export default function WorkoutPlanner({ initialDay, initialLibraryMuscle, onSta
       description: planned.description || "",
       demonstration_url: planned.demonstration_url,
       is_custom: planned.is_custom,
+      is_cardio: planned.is_cardio,
     });
     setConfig({
       sets: String(planned.sets),
@@ -214,6 +229,8 @@ export default function WorkoutPlanner({ initialDay, initialLibraryMuscle, onSta
       weight: formatNumber(Number(planned.weight) || 0),
       restTime: planned.restTime || "",
       notes: planned.notes || "",
+      duration: String(planned.duration_minutes || 30),
+      distance: planned.distance_km ? formatNumber(planned.distance_km) : "",
     });
     setTargetDay(selectedDay);
     setEditing(planned);
@@ -325,28 +342,58 @@ export default function WorkoutPlanner({ initialDay, initialLibraryMuscle, onSta
   const reloadWeek = async () => setWeekData(await apiService.getWeeklyPlanning());
 
   // --- SALVAR / REMOVER / ORDENAR ---
-  const save = async () => {
-    if (!selectedExercise) return;
+  const cardioPayload = () => {
+    const duration = Number(config.duration);
+    const distance = config.distance.trim() ? Number(config.distance.replace(",", ".")) : null;
+    if (!Number.isInteger(duration) || duration < 1 || duration > 600) {
+      showAlert("Atenção", "A duração deve ficar entre 1 e 600 minutos.");
+      return null;
+    }
+    if (distance !== null && (Number.isNaN(distance) || distance < 0 || distance > 999)) {
+      showAlert("Atenção", "A distância deve ser um número entre 0 e 999 km.");
+      return null;
+    }
+    return {
+      exercise: selectedExercise!.id,
+      sets: 1,
+      reps: `${duration} min`,
+      weight: 0,
+      restTime: "",
+      duration_minutes: duration,
+      distance_km: distance || null,
+      notes: config.notes,
+    };
+  };
+
+  const strengthPayload = () => {
     const sets = Number(config.sets);
     const weight = Number(config.weight.replace(",", ".") || 0);
     if (!Number.isInteger(sets) || sets <= 0 || sets > 50) {
-      return showAlert("Atenção", "Séries deve ser um número inteiro entre 1 e 50.");
+      showAlert("Atenção", "Séries deve ser um número inteiro entre 1 e 50.");
+      return null;
     }
     if (!config.reps.trim()) {
-      return showAlert("Atenção", "Informe as repetições (ex: 10 ou 8-12).");
+      showAlert("Atenção", "Informe as repetições (ex: 10 ou 8-12).");
+      return null;
     }
     if (Number.isNaN(weight) || weight < 0 || weight > 999) {
-      return showAlert("Atenção", "A carga deve ser um número entre 0 e 999.");
+      showAlert("Atenção", "A carga deve ser um número entre 0 e 999.");
+      return null;
     }
-
-    const payload = {
-      exercise: selectedExercise.id,
+    return {
+      exercise: selectedExercise!.id,
       sets,
       reps: config.reps.trim(),
       weight,
       restTime: config.restTime,
       notes: config.notes,
     };
+  };
+
+  const save = async () => {
+    if (!selectedExercise) return;
+    const payload = selectedExercise.is_cardio ? cardioPayload() : strengthPayload();
+    if (!payload) return;
 
     setIsSaving(true);
     try {
@@ -768,6 +815,46 @@ export default function WorkoutPlanner({ initialDay, initialLibraryMuscle, onSta
             )}
 
             <Text style={[textStyles.section, styles.formSection]}>Seu treino</Text>
+            {selectedExercise.is_cardio ? (
+              <>
+                <View style={styles.stepperRow}>
+                  <Stepper
+                    label="Duração"
+                    value={config.duration}
+                    onChange={(duration) => setConfig({ ...config, duration })}
+                    step={5}
+                    min={5}
+                    max={600}
+                    unit="min"
+                    style={{ flex: 1 }}
+                  />
+                  <Stepper
+                    label="Distância (opcional)"
+                    value={config.distance}
+                    onChange={(distance) => setConfig({ ...config, distance })}
+                    step={0.5}
+                    min={0}
+                    max={999}
+                    decimal
+                    unit="km"
+                    placeholder="—"
+                    style={{ flex: 1 }}
+                  />
+                </View>
+                <View style={styles.optionWrap}>
+                  {["20", "30", "45", "60"].map((m) => (
+                    <Chip
+                      key={m}
+                      label={`${m} min`}
+                      small
+                      active={config.duration === m}
+                      onPress={() => setConfig({ ...config, duration: m })}
+                    />
+                  ))}
+                </View>
+              </>
+            ) : (
+              <>
             <View style={styles.stepperRow}>
               <Stepper
                 label="Séries"
@@ -775,6 +862,7 @@ export default function WorkoutPlanner({ initialDay, initialLibraryMuscle, onSta
                 onChange={(sets) => setConfig({ ...config, sets })}
                 min={1}
                 max={20}
+                style={{ flex: 1 }}
               />
               <Stepper
                 label="Carga"
@@ -785,6 +873,7 @@ export default function WorkoutPlanner({ initialDay, initialLibraryMuscle, onSta
                 max={999}
                 decimal
                 unit="kg"
+                style={{ flex: 1 }}
               />
             </View>
 
@@ -818,6 +907,8 @@ export default function WorkoutPlanner({ initialDay, initialLibraryMuscle, onSta
                 <Chip label={config.restTime} small active />
               )}
             </View>
+              </>
+            )}
 
             <Text style={styles.fieldLabel}>{editing ? "Dia do treino" : "Adicionar em"}</Text>
             <View style={styles.dayChoice}>

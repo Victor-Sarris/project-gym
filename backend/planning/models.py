@@ -16,6 +16,9 @@ class PlannedExercise(models.Model):
     reps = models.CharField(max_length=50)  # Ex: "8-10"
     weight_used = models.DecimalField(max_digits=5, decimal_places=2, default=0)
     rest_time = models.CharField(max_length=50, blank=True)
+    # Cardio: meta de tempo (min) e distância (km, opcional) no lugar de séries e carga
+    duration_minutes = models.PositiveIntegerField(null=True, blank=True)
+    distance_km = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
     notes = models.TextField(blank=True)
     order = models.PositiveIntegerField(default=0)  # Para ordenação na coluna
     created_at = models.DateTimeField(auto_now_add=True)

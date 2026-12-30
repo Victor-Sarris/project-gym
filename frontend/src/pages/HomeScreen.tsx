@@ -23,7 +23,7 @@ import { MUSCLE_KEY_TO_GROUP, muscleSummary } from "../services/muscles";
 import { QUEUED_MESSAGE } from "../services/offline";
 import { syncReminders } from "../services/reminders";
 import { DayPlan, MuscleData, UserProfile, WeekSummary, WorkoutSession } from "../services/types";
-import { estimateWorkoutMinutes, formatMinutes } from "../services/workout";
+import { estimateWorkoutMinutes, exerciseTarget, formatMinutes } from "../services/workout";
 import { colors, DAY_SHORT, dateKey, radius, weekdayIndex } from "../theme";
 
 const MONTHS = [
@@ -42,7 +42,18 @@ function currentWeekKeys(now: Date) {
   );
 }
 
+/** "3 séries feitas · 30 min de cardio" */
+const activeSummary = (session: WorkoutSession) => {
+  const t = sessionTotals(session);
+  const parts = [];
+  if (t.sets || !t.cardioMinutes) parts.push(`${t.sets} ${t.sets === 1 ? "série feita" : "séries feitas"}`);
+  if (t.cardioMinutes) parts.push(`${t.cardioMinutes} min de cardio`);
+  return parts.join(" · ");
+};
+
 interface HomeScreenProps {
+  /** Versão nova do app já disponível: mostra o aviso com "Atualizar" */
+  appUpdate: { ready: boolean; apply: () => void };
   /** Treino em andamento no modo treino (se houver) */
   activeWorkout: WorkoutSession | null;
   onStartWorkout: (day: number) => void;
@@ -54,6 +65,7 @@ interface HomeScreenProps {
 }
 
 export default function HomeScreen({
+  appUpdate,
   activeWorkout,
   onStartWorkout,
   onResumeWorkout,
@@ -219,6 +231,24 @@ export default function HomeScreen({
           </TouchableOpacity>
         </View>
 
+        {/* Versão nova do app */}
+        {appUpdate.ready && (
+          <TouchableOpacity
+            style={styles.updateBanner}
+            onPress={appUpdate.apply}
+            activeOpacity={0.85}
+            accessibilityRole="button"
+            accessibilityLabel="Atualizar o app para a versão nova"
+          >
+            <Ionicons name="sparkles" size={20} color={colors.accent} />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.activeTitle}>Versão nova do app</Text>
+              <Text style={styles.activeMeta}>Toque para atualizar agora</Text>
+            </View>
+            <Text style={styles.activeAction}>Atualizar</Text>
+          </TouchableOpacity>
+        )}
+
         {/* Treino em andamento (modo treino minimizado) */}
         {activeWorkout && (
           <TouchableOpacity
@@ -234,7 +264,7 @@ export default function HomeScreen({
             <View style={{ flex: 1 }}>
               <Text style={styles.activeTitle}>Treino em andamento</Text>
               <Text style={styles.activeMeta} numberOfLines={1}>
-                {activeWorkout.dayTitle} · {sessionTotals(activeWorkout).sets} séries feitas
+                {activeWorkout.dayTitle} · {activeSummary(activeWorkout)}
               </Text>
             </View>
             <Text style={styles.activeAction}>Continuar</Text>
@@ -269,7 +299,7 @@ export default function HomeScreen({
                       {e.name}
                     </Text>
                     <Text style={styles.todayItemSets}>
-                      {e.sets}×{e.reps}
+                      {exerciseTarget(e)}
                     </Text>
                   </View>
                 ))}
@@ -517,6 +547,18 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 12,
     backgroundColor: colors.accentSoft,
+    borderWidth: 1,
+    borderColor: colors.accentBorder,
+    borderRadius: radius.lg,
+    padding: 12,
+    marginBottom: 12,
+    minHeight: 60,
+  },
+  updateBanner: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    backgroundColor: colors.card,
     borderWidth: 1,
     borderColor: colors.accentBorder,
     borderRadius: radius.lg,

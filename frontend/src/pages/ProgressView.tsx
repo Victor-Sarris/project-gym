@@ -1,5 +1,14 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import {
+  ActivityIndicator,
+  FlatList,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
 import BottomSheet from "../components/BottomSheet";
@@ -7,7 +16,8 @@ import ExerciseMedia from "../components/ExerciseMedia";
 import LineChart from "../components/LineChart";
 import { EmptyState, formatNumber, SegmentedControl, useBottomSpace } from "../components/ui";
 import { apiService } from "../services/api";
-import { ProgressDetail, ProgressItem } from "../services/types";
+import { CardioProgressDetail, ProgressDetail, ProgressItem } from "../services/types";
+import { formatPace } from "../services/workout";
 import { colors, radius } from "../theme";
 
 const shortDate = (iso: string) => {
@@ -69,12 +79,26 @@ export default function ProgressView() {
         }
         renderItem={({ item }) => {
           const gain = item.last_weight - item.best_weight;
+          const main = item.is_cardio
+            ? item.last_distance
+              ? `${formatNumber(item.last_distance)} km`
+              : `${item.last_duration} min`
+            : `${formatNumber(item.last_weight)} kg`;
+          const sub = item.is_cardio
+            ? item.last_distance
+              ? `${item.last_duration} min`
+              : item.last_duration === item.best_duration
+                ? "recorde"
+                : `recorde ${item.best_duration} min`
+            : gain === 0
+              ? "recorde"
+              : `recorde ${formatNumber(item.best_weight)}`;
           return (
             <TouchableOpacity
               style={styles.row}
               onPress={() => setOpenId(item.exercise)}
               accessibilityRole="button"
-              accessibilityLabel={`${item.name}, última carga ${formatNumber(item.last_weight)} quilos`}
+              accessibilityLabel={`${item.name}, última vez ${main}`}
             >
               <ExerciseMedia url={item.demonstration_url} style={styles.thumb} animate={false} iconSize={20} />
               <View style={{ flex: 1 }}>
@@ -87,10 +111,8 @@ export default function ProgressView() {
                 </Text>
               </View>
               <View style={{ alignItems: "flex-end" }}>
-                <Text style={styles.weight}>{formatNumber(item.last_weight)} kg</Text>
-                <Text style={styles.best}>
-                  {gain === 0 ? "recorde" : `recorde ${formatNumber(item.best_weight)}`}
-                </Text>
+                <Text style={styles.weight}>{main}</Text>
+                <Text style={styles.best}>{sub}</Text>
               </View>
               <Ionicons name="chevron-forward" size={18} color={colors.textFaint} />
             </TouchableOpacity>
@@ -103,12 +125,10 @@ export default function ProgressView() {
 }
 
 function ProgressSheet({ exerciseId, onClose }: { exerciseId: number | null; onClose: () => void }) {
-  const [detail, setDetail] = useState<ProgressDetail | null>(null);
-  const [metric, setMetric] = useState<Metric>("weight");
+  const [detail, setDetail] = useState<ProgressDetail | CardioProgressDetail | null>(null);
 
   useEffect(() => {
     setDetail(null);
-    setMetric("weight");
     if (exerciseId == null) return;
     apiService
       .getProgress(exerciseId)
@@ -116,9 +136,28 @@ function ProgressSheet({ exerciseId, onClose }: { exerciseId: number | null; onC
       .catch(() => onClose());
   }, [exerciseId]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  return (
+    <BottomSheet visible={exerciseId != null} onClose={onClose} title={detail?.exercise.name ?? "Evolução"} tall>
+      {!detail ? (
+        <ActivityIndicator color={colors.accent} style={{ marginVertical: 40 }} />
+      ) : (
+        <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 24, gap: 14 }}>
+          {detail.exercise.is_cardio ? (
+            <CardioDetail detail={detail as CardioProgressDetail} />
+          ) : (
+            <StrengthDetail detail={detail as ProgressDetail} />
+          )}
+        </ScrollView>
+      )}
+    </BottomSheet>
+  );
+}
+
+function StrengthDetail({ detail }: { detail: ProgressDetail }) {
+  const [metric, setMetric] = useState<Metric>("weight");
   const points = useMemo(
     () =>
-      (detail?.points ?? []).map((p) => ({
+      detail.points.map((p) => ({
         label: shortDate(p.date),
         value: metric === "weight" ? p.best_weight : metric === "est" ? p.est_1rm : p.volume,
       })),
@@ -126,54 +165,119 @@ function ProgressSheet({ exerciseId, onClose }: { exerciseId: number | null; onC
   );
 
   return (
-    <BottomSheet visible={exerciseId != null} onClose={onClose} title={detail?.exercise.name ?? "Evolução"} tall>
-      {!detail ? (
-        <ActivityIndicator color={colors.accent} style={{ marginVertical: 40 }} />
-      ) : (
-        <View style={{ paddingHorizontal: 16, paddingBottom: 16, gap: 14 }}>
-          {!!detail.suggestion && (
-            <View style={styles.suggestion}>
-              <Ionicons name="arrow-up-circle" size={22} color={colors.accent} />
-              <Text style={styles.suggestionText}>{detail.suggestion}</Text>
-            </View>
-          )}
-
-          <View style={styles.stats}>
-            <Stat label="Recorde" value={detail.record ? `${formatNumber(detail.record.weight)} kg` : "—"} />
-            <Stat label="Repetições" value={detail.record ? `${detail.record.reps}` : "—"} />
-            <Stat label="Treinos" value={String(detail.points.length)} />
-          </View>
-
-          <SegmentedControl
-            value={metric}
-            onChange={setMetric}
-            options={[
-              { value: "weight", label: "Carga" },
-              { value: "est", label: "Força est." },
-              { value: "volume", label: "Volume" },
-            ]}
-          />
-          {points.length > 1 ? (
-            <LineChart points={points} unit=" kg" />
-          ) : (
-            <Text style={styles.hint}>Faça mais um treino com esse exercício para ver a linha de evolução.</Text>
-          )}
-          {metric === "est" && (
-            <Text style={styles.hint}>Força estimada: quanto você levantaria em 1 repetição, calculado pela sua melhor série.</Text>
-          )}
-
-          <Text style={styles.sectionTitle}>Treinos</Text>
-          {[...detail.points].reverse().map((p) => (
-            <View key={p.date} style={styles.session}>
-              <Text style={styles.sessionDate}>{longDate(p.date)}</Text>
-              <Text style={styles.sessionSets}>
-                {p.sets.map((s) => `${formatNumber(s.weight)}×${s.reps}`).join("  ·  ")}
-              </Text>
-            </View>
-          ))}
+    <>
+      {!!detail.suggestion && (
+        <View style={styles.suggestion}>
+          <Ionicons name="arrow-up-circle" size={22} color={colors.accent} />
+          <Text style={styles.suggestionText}>{detail.suggestion}</Text>
         </View>
       )}
-    </BottomSheet>
+
+      <View style={styles.stats}>
+        <Stat label="Recorde" value={detail.record ? `${formatNumber(detail.record.weight)} kg` : "—"} />
+        <Stat label="Repetições" value={detail.record ? `${detail.record.reps}` : "—"} />
+        <Stat label="Treinos" value={String(detail.points.length)} />
+      </View>
+
+      <SegmentedControl
+        value={metric}
+        onChange={setMetric}
+        options={[
+          { value: "weight", label: "Carga" },
+          { value: "est", label: "Força est." },
+          { value: "volume", label: "Volume" },
+        ]}
+      />
+      {points.length > 1 ? (
+        <LineChart points={points} unit=" kg" />
+      ) : (
+        <Text style={styles.hint}>Faça mais um treino com esse exercício para ver a linha de evolução.</Text>
+      )}
+      {metric === "est" && (
+        <Text style={styles.hint}>Força estimada: quanto você levantaria em 1 repetição, calculado pela sua melhor série.</Text>
+      )}
+
+      <Text style={styles.sectionTitle}>Treinos</Text>
+      {[...detail.points].reverse().map((p) => (
+        <View key={p.date} style={styles.session}>
+          <Text style={styles.sessionDate}>{longDate(p.date)}</Text>
+          <Text style={styles.sessionSets}>
+            {p.sets.map((s) => `${formatNumber(s.weight)}×${s.reps}`).join("  ·  ")}
+          </Text>
+        </View>
+      ))}
+    </>
+  );
+}
+
+type CardioMetric = "distance" | "duration" | "pace";
+
+function CardioDetail({ detail }: { detail: CardioProgressDetail }) {
+  const hasDistance = detail.points.some((p) => p.distance);
+  const [metric, setMetric] = useState<CardioMetric>(hasDistance ? "distance" : "duration");
+  const chartPoints = useMemo(
+    () =>
+      detail.points
+        .filter((p) => metric === "duration" || p.distance)
+        .map((p) => ({
+          label: shortDate(p.date),
+          value: metric === "distance" ? (p.distance as number) : metric === "pace" ? (p.pace as number) : p.duration,
+        })),
+    [detail, metric],
+  );
+  const record = detail.record;
+  const bestPace = Math.min(...detail.points.filter((p) => p.pace).map((p) => p.pace as number));
+
+  return (
+    <>
+      <View style={styles.stats}>
+        {record?.distance ? (
+          <Stat label="Maior distância" value={`${formatNumber(record.distance)} km`} />
+        ) : (
+          <Stat label="Mais longo" value={record ? `${record.duration} min` : "—"} />
+        )}
+        <Stat label="Melhor ritmo" value={Number.isFinite(bestPace) ? formatPace(bestPace) : "—"} />
+        <Stat label="Treinos" value={String(detail.points.length)} />
+      </View>
+
+      {hasDistance && (
+        <SegmentedControl
+          value={metric}
+          onChange={setMetric}
+          options={[
+            { value: "distance", label: "Distância" },
+            { value: "duration", label: "Tempo" },
+            { value: "pace", label: "Ritmo" },
+          ]}
+        />
+      )}
+      {chartPoints.length > 1 ? (
+        <LineChart
+          points={chartPoints}
+          unit={metric === "distance" ? " km" : " min"}
+          format={metric === "pace" ? formatPace : undefined}
+          lowerIsBetter={metric === "pace"}
+        />
+      ) : (
+        <Text style={styles.hint}>Faça mais um treino desse para ver a linha de evolução.</Text>
+      )}
+      {metric === "pace" && <Text style={styles.hint}>Ritmo: quantos minutos você leva para fazer 1 km. Quanto menor, melhor.</Text>}
+      {!hasDistance && (
+        <Text style={styles.hint}>Anote a distância no modo treino para ver também a distância e o ritmo.</Text>
+      )}
+
+      <Text style={styles.sectionTitle}>Treinos</Text>
+      {[...detail.points].reverse().map((p) => (
+        <View key={p.date} style={styles.session}>
+          <Text style={styles.sessionDate}>{longDate(p.date)}</Text>
+          <Text style={styles.sessionSets}>
+            {[`${p.duration} min`, p.distance ? `${formatNumber(p.distance)} km` : null, p.pace ? formatPace(p.pace) : null]
+              .filter(Boolean)
+              .join("  ·  ")}
+          </Text>
+        </View>
+      ))}
+    </>
   );
 }
 

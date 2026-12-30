@@ -8,10 +8,14 @@ interface LineChartProps {
   points: { label: string; value: number }[];
   height?: number;
   unit?: string;
+  /** Texto de cada valor (padrão: número + unit) */
+  format?: (value: number) => string;
+  /** Ritmo (min/km): menor é melhor, então o destaque é o mínimo */
+  lowerIsBetter?: boolean;
 }
 
 /** Gráfico de linha simples (sem biblioteca extra): evolução de carga e de peso. */
-export default function LineChart({ points, height = 150, unit = "" }: LineChartProps) {
+export default function LineChart({ points, height = 150, unit = "", format, lowerIsBetter }: LineChartProps) {
   const [width, setWidth] = useState(0);
   const onLayout = (e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width);
 
@@ -28,7 +32,7 @@ export default function LineChart({ points, height = 150, unit = "" }: LineChart
     points.length === 1 ? width / 2 : left + (i * (width - left - right)) / (points.length - 1);
   const y = (v: number) => 8 + (chartH - 16) * (1 - (v - bottom) / (top - bottom || 1));
   const path = points.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(p.value).toFixed(1)}`).join(" ");
-  const fmt = (v: number) => `${String(Math.round(v * 10) / 10).replace(".", ",")}${unit}`;
+  const fmt = format ?? ((v: number) => `${String(Math.round(v * 10) / 10).replace(".", ",")}${unit}`);
 
   return (
     <View onLayout={onLayout} style={{ height }} accessibilityLabel={`Gráfico de ${fmt(values[0])} até ${fmt(values[values.length - 1])}`}>
@@ -53,7 +57,9 @@ export default function LineChart({ points, height = 150, unit = "" }: LineChart
           </Svg>
           <View style={styles.labels}>
             <Text style={styles.label}>{points[0].label}</Text>
-            <Text style={[styles.label, styles.max]}>máx. {fmt(max)}</Text>
+            <Text style={[styles.label, styles.max]}>
+              {lowerIsBetter ? `melhor ${fmt(min)}` : `máx. ${fmt(max)}`}
+            </Text>
             <Text style={styles.label}>{points[points.length - 1].label}</Text>
           </View>
         </>

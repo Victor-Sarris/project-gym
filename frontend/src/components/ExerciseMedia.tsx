@@ -4,6 +4,7 @@ import { Image } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
 
 import { getDemoImageUrl } from "../services/media";
+import CardioIcon, { isIconUrl } from "./CardioIcon";
 
 type Props = {
   url?: string | null;
@@ -24,7 +25,10 @@ export default function ExerciseMedia({
   const uri = getDemoImageUrl(url);
   return (
     <View style={[styles.box, style]}>
-      {uri ? (
+      {isIconUrl(url) ? (
+        // Cardio: ícone desenhado no lugar do GIF
+        <CardioIcon url={url!} size={Math.round(iconSize * 1.6)} />
+      ) : uri ? (
         <Image
           source={{ uri }}
           style={styles.image}

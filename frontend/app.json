@@ -56,6 +56,25 @@
       "typedRoutes": true,
       "reactCompiler": true
     },
-    "backgroundColor": "#101010"
+    "backgroundColor": "#101010",
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "2bb157fc-e70b-479e-93d7-f0a9488b01be"
+      }
+    },
+    "owner": "victor_sarris",
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/2bb157fc-e70b-479e-93d7-f0a9488b01be",
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0
+    }
   }
 }

@@ -18,7 +18,10 @@ MUSCLE_CHOICES = [
     ('Posterior de coxa', 'Posterior de coxa'),
     ('Adutores', 'Adutores'),
     ('Panturrilhas', 'Panturrilhas'),
+    # Corrida, bicicleta, natação...: medidos em tempo e distância, não em séries
+    ('Cardio', 'Cardio'),
 ]
+CARDIO = 'Cardio'
 
 
 class Exercise(models.Model):
@@ -43,6 +46,10 @@ class Exercise(models.Model):
 
     def __str__(self):
         return self.name
+
+    @property
+    def is_cardio(self):
+        return self.primary_muscle == CARDIO
 
     @classmethod
     def visible_to(cls, user):

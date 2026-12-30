@@ -17,6 +17,11 @@ crédito no fim da lista da Biblioteca de Exercícios. O resto do código do Pro
 
 ## Mapa muscular
 
-Os contornos do corpo (`frontend/project-gym/src/components/muscleMap.data.ts`) vêm do
+Os contornos do corpo (`frontend/src/components/muscleMap.data.ts`) vêm do
 react-native-body-highlighter (https://github.com/HichamELBSI/react-native-body-highlighter),
 licença MIT, (c) 2022 ELABBASSI Hicham.
+
+## Cardio
+
+Os exercícios de cardio (`backend/exercises/data/cardio.json`) e os ícones deles
+(`frontend/src/components/CardioIcon.tsx`) foram feitos para o Project Gym e seguem a licença do resto do código.

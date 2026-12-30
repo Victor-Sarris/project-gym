@@ -38,6 +38,35 @@ def session_points(performed_list):
     return points
 
 
+def cardio_points(performed_list):
+    """Cardio: um ponto por dia com tempo, distância e ritmo (min/km)."""
+    points = []
+    for pe in performed_list:
+        if not pe.duration_minutes:
+            continue
+        distance = float(pe.distance_km) if pe.distance_km else None
+        points.append({
+            'date': pe.workout_record.date.isoformat(),
+            'duration': pe.duration_minutes,
+            'distance': distance,
+            # minutos por km (ex: 5.5 = 5:30/km); só com distância
+            'pace': round(pe.duration_minutes / distance, 2) if distance else None,
+        })
+    return points
+
+
+def cardio_record(points):
+    """Maior distância; sem distância anotada, o treino mais longo."""
+    with_distance = [p for p in points if p['distance']]
+    if with_distance:
+        best = max(with_distance, key=lambda p: (p['distance'], -p['duration']))
+    elif points:
+        best = max(points, key=lambda p: p['duration'])
+    else:
+        return None
+    return {'duration': best['duration'], 'distance': best['distance'], 'date': best['date']}
+
+
 def suggestion(points, planned):
     """Sugere subir a carga quando as duas últimas vezes bateram as repetições do plano em todas as séries."""
     if not planned or len(points) < 2:

@@ -22,6 +22,7 @@ import LoginScreen from "../pages/LoginScreen";
 import ProfileScreen from "../pages/ProfileScreen";
 import WorkoutPlanner from "../pages/WorkoutPlanner";
 import { activeSession, buildSession } from "../services/activeSession";
+import { useAppUpdate } from "../services/appUpdate";
 import { showAlert } from "../services/alert";
 import { apiService, getErrorMessage, session, setOnSessionExpired } from "../services/api";
 import { flushOutbox } from "../services/offline";
@@ -82,6 +83,8 @@ function MainApp({ onLogout }: { onLogout: () => void }) {
   // Muda quando um treino é salvo, para a tela atual recarregar os dados
   const [dataVersion, setDataVersion] = useState(0);
   const { toast, showToast } = useToast();
+  // Versão nova publicada (EAS Update no celular, deploy da Vercel na web)
+  const appUpdate = useAppUpdate();
 
   useEffect(() => {
     activeSession.load().then(setWorkout);
@@ -163,6 +166,7 @@ function MainApp({ onLogout }: { onLogout: () => void }) {
       {tab === "home" && (
         <HomeScreen
           key={dataVersion}
+          appUpdate={appUpdate}
           activeWorkout={workout}
           onStartWorkout={startWorkout}
           onResumeWorkout={() => setWorkoutOpen(true)}

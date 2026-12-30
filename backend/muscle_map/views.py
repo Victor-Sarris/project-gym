@@ -70,6 +70,8 @@ class MuscleMapView(APIView):
             # Agrupa para não sobrescrever se o usuário treinou Peito e Tríceps no mesmo dia
             worked = {}
             for exercise, volume in items:
+                if exercise.is_cardio:
+                    continue  # cardio não entra no mapa de músculos
                 primary = muscle_key(exercise.primary_muscle)
                 secondary = {muscle_key(m) for m in (exercise.secondary_muscles or [])}
                 for key in {primary, *secondary} - {None}:

@@ -256,6 +256,8 @@ export function Stepper({
   max = 999,
   decimal,
   unit,
+  placeholder,
+  style,
 }: {
   label: string;
   value: string;
@@ -265,6 +267,9 @@ export function Stepper({
   max?: number;
   decimal?: boolean;
   unit?: string;
+  placeholder?: string;
+  /** Lado a lado numa linha: passe { flex: 1 }. Em coluna, não passe nada. */
+  style?: StyleProp<ViewStyle>;
 }) {
   const current = parseFloat(value.replace(",", ".")) || 0;
   const bump = (direction: 1 | -1) => {
@@ -272,8 +277,10 @@ export function Stepper({
     onChange(formatNumber(next));
   };
 
+  // Sem "flex: 1" fixo: no celular, dentro de uma coluna, ele encolhia até altura zero
+  // e o que vinha depois ficava por cima (na web não acontecia)
   return (
-    <View style={{ flex: 1 }}>
+    <View style={style}>
       <Text style={styles.fieldLabel}>{label}</Text>
       <View style={styles.stepper}>
         <TouchableOpacity
@@ -294,6 +301,8 @@ export function Stepper({
             autoCorrect={false}
             autoCapitalize="none"
             maxLength={decimal ? 6 : 3}
+            placeholder={placeholder}
+            placeholderTextColor={colors.textFaint}
             accessibilityLabel={label}
           />
           {!!unit && <Text style={styles.stepperUnit}>{unit}</Text>}

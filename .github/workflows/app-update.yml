@@ -1,0 +1,56 @@
+# Atualiza o app de celular (APK) sozinho a cada push na main que mexe no frontend.
+# Publica uma atualização pelo EAS Update; o app baixa ao abrir e avisa na tela inicial.
+# Precisa do segredo EXPO_TOKEN no GitHub (veja "Atualização automática" no README).
+name: Atualizar app do celular
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "frontend/**"
+      - ".github/workflows/app-update.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: app-update
+  cancel-in-progress: true
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Confere o EXPO_TOKEN
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "Falta o segredo EXPO_TOKEN no GitHub (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - uses: expo/expo-github-action@v9
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Instala as dependências
+        run: npm ci
+
+      - name: Publica a atualização
+        env:
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          FIRST_LINE="${MESSAGE%%$'\n'*}"
+          eas update --branch preview --environment preview --non-interactive \
+            --message "${FIRST_LINE:-Atualização manual}"

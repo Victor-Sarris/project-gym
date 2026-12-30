@@ -17,6 +17,10 @@ def load_library():
     call_command('carregar_biblioteca', stdout=StringIO())
 
 
+# Ícones que o app sabe desenhar (frontend/src/components/CardioIcon.tsx)
+CARDIO_ICONS = {'run', 'walk', 'bike', 'swim', 'row', 'rope', 'stairs', 'elliptical', 'hiit', 'heart'}
+
+
 class LibraryTests(TestCase):
     """Biblioteca de exercícios que vem com o app (exercises/data/biblioteca.json)."""
 
@@ -30,6 +34,10 @@ class LibraryTests(TestCase):
         for e in entries:
             self.assertTrue(set(e['secundarios']) <= muscles, e['id'])
             self.assertTrue(e['passos'] and e['equipamento'], e['id'])
+            if e['grupo'] == 'Cardio':
+                # Cardio usa ícone desenhado pelo app, não GIF
+                self.assertIn(e['icone'], CARDIO_ICONS, e['id'])
+                continue
             gif = finders.find(f"exercises/gifs/{e['id']}.gif")
             self.assertIsNotNone(gif, e['id'])
             self.assertEqual(Path(gif).read_bytes()[:6], b'GIF89a')

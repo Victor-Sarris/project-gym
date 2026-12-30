@@ -23,7 +23,7 @@ import { apiService, getErrorMessage } from "../services/api";
 import { allowScreenOff, keepScreenOn } from "../services/keepAwake";
 import { QUEUED_MESSAGE } from "../services/offline";
 import { WorkoutSession as Session } from "../services/types";
-import { parseRestSeconds } from "../services/workout";
+import { exerciseTarget, parseRestSeconds } from "../services/workout";
 import { colors, radius, TOUCH } from "../theme";
 
 interface Props {
@@ -135,10 +135,42 @@ export default function WorkoutSession({ session, visible, onChange, onMinimize,
     update({ ...session, exercises });
   };
 
+  // --- Cardio ---
+  type Cardio = NonNullable<Session["exercises"][number]["cardio"]>;
+  const updateCardio = (patch: Partial<Cardio>) => {
+    const exercises = session.exercises.map((ex, i) =>
+      i !== index || !ex.cardio ? ex : { ...ex, cardio: { ...ex.cardio, ...patch } },
+    );
+    update({ ...session, exercises });
+  };
+  const timerMs = (c: Cardio) => (c.timerMs || 0) + (c.timerStartedAt ? now - c.timerStartedAt : 0);
+  const toggleTimer = () => {
+    const c = exercise.cardio!;
+    if (c.timerStartedAt) {
+      // Parou: o tempo do cronômetro vai para o campo de minutos
+      const total = timerMs(c);
+      updateCardio({ timerMs: total, timerStartedAt: null, duration: String(Math.max(1, Math.round(total / 60000))) });
+    } else {
+      updateCardio({ timerStartedAt: Date.now() });
+    }
+  };
+  const toggleCardioDone = () => {
+    const c = exercise.cardio!;
+    if (!c.done && toNumber(c.duration) <= 0) return showAlert("Atenção", "Coloque quantos minutos você fez.");
+    if (!c.done && c.timerStartedAt) {
+      const total = timerMs(c);
+      updateCardio({ done: true, timerMs: total, timerStartedAt: null });
+      return;
+    }
+    updateCardio({ done: !c.done });
+  };
+
   const goTo = (next: number) => update({ ...session, current: Math.max(0, Math.min(session.exercises.length - 1, next)) });
 
   const openFinish = () => {
-    setDuration(String(Math.max(1, Math.round((Date.now() - session.startedAt) / 60000))));
+    // Duração sugerida: o tempo com o modo treino aberto, mas nunca menos que o cardio anotado
+    const elapsedMin = Math.round((Date.now() - session.startedAt) / 60000);
+    setDuration(String(Math.max(1, elapsedMin, sessionTotals(session).cardioMinutes)));
     setFinishing(true);
   };
 
@@ -148,11 +180,20 @@ export default function WorkoutSession({ session, visible, onChange, onMinimize,
       return showAlert("Atenção", "A duração deve ficar entre 1 e 600 minutos.");
     }
     const exercises = session.exercises
-      .map((ex) => ({
-        exercise: ex.exercise,
-        sets: ex.sets.filter((s) => s.done).map((s) => ({ reps: toNumber(s.reps), weight: toNumber(s.weight) })),
-      }))
-      .filter((ex) => ex.sets.length > 0);
+      .map((ex) =>
+        ex.cardio
+          ? {
+              exercise: ex.exercise,
+              sets: [],
+              duration_minutes: ex.cardio.done ? Math.round(toNumber(ex.cardio.duration)) : 0,
+              distance_km: toNumber(ex.cardio.distance) || null,
+            }
+          : {
+              exercise: ex.exercise,
+              sets: ex.sets.filter((s) => s.done).map((s) => ({ reps: toNumber(s.reps), weight: toNumber(s.weight) })),
+            },
+      )
+      .filter((ex) => ex.sets.length > 0 || (ex.duration_minutes ?? 0) > 0);
     setSaving(true);
     try {
       const { queued } = await apiService.saveSession({ date: session.date, duration_minutes: minutes, exercises });
@@ -178,7 +219,19 @@ export default function WorkoutSession({ session, visible, onChange, onMinimize,
 
   const totals = sessionTotals(session);
   const elapsed = (now - session.startedAt) / 1000;
-  const doneHere = exercise.sets.filter((s) => s.done).length;
+  const cardio = exercise.cardio;
+  const doneHere = cardio ? (cardio.done ? 1 : 0) : exercise.sets.filter((s) => s.done).length;
+  const doneAll = cardio ? cardio.done : doneHere === exercise.sets.length;
+  const nothingDone = totals.sets === 0 && totals.cardioMinutes === 0;
+  const finishSummary = [
+    totals.sets || !totals.cardioMinutes
+      ? `${totals.sets} ${totals.sets === 1 ? "série feita" : "séries feitas"}`
+      : null,
+    totals.volume ? `${totals.volume.toLocaleString("pt-BR")} kg levantados` : null,
+    totals.cardioMinutes ? `${totals.cardioMinutes} min de cardio` : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onMinimize} statusBarTranslucent>
@@ -207,8 +260,8 @@ export default function WorkoutSession({ session, visible, onChange, onMinimize,
         {/* Progresso pelos exercícios */}
         <View style={styles.progress}>
           {session.exercises.map((ex, i) => {
-            const complete = ex.sets.every((s) => s.done);
-            const started = ex.sets.some((s) => s.done);
+            const complete = ex.cardio ? ex.cardio.done : ex.sets.every((s) => s.done);
+            const started = ex.cardio ? !!ex.cardio.timerStartedAt || ex.cardio.done : ex.sets.some((s) => s.done);
             return (
               <TouchableOpacity
                 key={i}
@@ -234,10 +287,76 @@ export default function WorkoutSession({ session, visible, onChange, onMinimize,
           </Text>
           <Text style={styles.name}>{exercise.name}</Text>
           <Text style={styles.target}>
-            Meta: {exercise.targetSets} × {exercise.targetReps}
-            {exercise.restTime ? ` · descanso ${exercise.restTime}` : ""}
+            {cardio
+              ? `Meta: ${exerciseTarget({
+                  sets: 1,
+                  reps: "",
+                  is_cardio: true,
+                  duration_minutes: cardio.targetDuration,
+                  distance_km: cardio.targetDistance,
+                })}`
+              : `Meta: ${exercise.targetSets} × ${exercise.targetReps}${exercise.restTime ? ` · descanso ${exercise.restTime}` : ""}`}
           </Text>
 
+          {cardio ? (
+            <View style={{ marginTop: 18, gap: 12 }}>
+              <View style={styles.cardioRow}>
+                <View style={styles.cardioField}>
+                  <Text style={styles.th}>TEMPO (MIN)</Text>
+                  <TextInput
+                    style={[styles.setInput, styles.cardioInput]}
+                    value={cardio.duration}
+                    onChangeText={(t) => updateCardio({ duration: t.replace(/[^0-9]/g, "") })}
+                    keyboardType="number-pad"
+                    inputMode="numeric"
+                    selectTextOnFocus
+                    maxLength={3}
+                    accessibilityLabel="Tempo em minutos"
+                  />
+                </View>
+                <View style={styles.cardioField}>
+                  <Text style={styles.th}>DISTÂNCIA (KM)</Text>
+                  <TextInput
+                    style={[styles.setInput, styles.cardioInput]}
+                    value={cardio.distance}
+                    onChangeText={(t) => updateCardio({ distance: t.replace(/[^0-9.,]/g, "") })}
+                    keyboardType="decimal-pad"
+                    inputMode="decimal"
+                    selectTextOnFocus
+                    maxLength={6}
+                    placeholder="—"
+                    placeholderTextColor={colors.textFaint}
+                    accessibilityLabel="Distância em quilômetros (opcional)"
+                  />
+                </View>
+              </View>
+              <TouchableOpacity
+                style={[styles.timer, !!cardio.timerStartedAt && styles.timerOn]}
+                onPress={toggleTimer}
+                accessibilityRole="button"
+                accessibilityLabel={cardio.timerStartedAt ? "Parar cronômetro" : "Ligar cronômetro"}
+              >
+                <Ionicons
+                  name={cardio.timerStartedAt ? "pause" : "stopwatch-outline"}
+                  size={20}
+                  color={cardio.timerStartedAt ? colors.accent : colors.textMuted}
+                />
+                <Text style={[styles.timerText, !!cardio.timerStartedAt && { color: colors.text }]}>
+                  {cardio.timerStartedAt || cardio.timerMs
+                    ? clock(timerMs(cardio) / 1000)
+                    : "Cronômetro (opcional)"}
+                </Text>
+                {!!cardio.timerStartedAt && <Text style={styles.timerHint}>tocar para parar</Text>}
+              </TouchableOpacity>
+              <Button
+                label={cardio.done ? "Feito" : "Marcar como feito"}
+                icon="checkmark"
+                variant={cardio.done ? "primary" : "secondary"}
+                onPress={toggleCardioDone}
+              />
+            </View>
+          ) : (
+            <>
           <View style={styles.tableHead}>
             <Text style={[styles.th, { width: 44 }]}>SÉRIE</Text>
             <Text style={[styles.th, { flex: 1 }]}>CARGA (KG)</Text>
@@ -298,6 +417,8 @@ export default function WorkoutSession({ session, visible, onChange, onMinimize,
               {doneHere} de {exercise.sets.length} feitas
             </Text>
           </View>
+            </>
+          )}
         </ScrollView>
 
         {/* Descanso */}
@@ -359,7 +480,7 @@ export default function WorkoutSession({ session, visible, onChange, onMinimize,
             <Button
               label="Próximo exercício"
               onPress={() => goTo(index + 1)}
-              variant={doneHere === exercise.sets.length ? "primary" : "secondary"}
+              variant={doneAll ? "primary" : "secondary"}
               style={{ flex: 1 }}
             />
           )}
@@ -369,7 +490,7 @@ export default function WorkoutSession({ session, visible, onChange, onMinimize,
           visible={finishing}
           onClose={() => setFinishing(false)}
           title="Finalizar treino"
-          subtitle={`${totals.sets} ${totals.sets === 1 ? "série feita" : "séries feitas"} · ${totals.volume.toLocaleString("pt-BR")} kg levantados`}
+          subtitle={finishSummary}
           footer={
             <View style={{ gap: 10 }}>
               <Button
@@ -377,7 +498,7 @@ export default function WorkoutSession({ session, visible, onChange, onMinimize,
                 icon="checkmark"
                 onPress={save}
                 loading={saving}
-                disabled={totals.sets === 0}
+                disabled={nothingDone}
               />
               <Button label="Descartar" variant="ghost" onPress={discard} />
             </View>
@@ -386,8 +507,8 @@ export default function WorkoutSession({ session, visible, onChange, onMinimize,
           <View style={{ paddingHorizontal: 16, paddingBottom: 8 }}>
             <Stepper label="Duração" value={duration} onChange={setDuration} step={5} min={1} max={600} unit="min" />
             <Text style={styles.finishHint}>
-              {totals.sets === 0
-                ? "Marque pelo menos uma série para salvar."
+              {nothingDone
+                ? "Marque pelo menos uma série ou um cardio como feito para salvar."
                 : "O treino entra no histórico, na sua evolução e no mapa muscular. Séries não marcadas ficam de fora."}
             </Text>
           </View>
@@ -518,5 +639,21 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  cardioRow: { flexDirection: "row", gap: 10 },
+  cardioField: { flex: 1, minWidth: 0, gap: 6 },
+  cardioInput: { height: 60, fontSize: 24, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
+  timer: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    minHeight: 52,
+    paddingHorizontal: 14,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  timerOn: { borderColor: colors.accentBorder, backgroundColor: "#18200F" },
+  timerText: { color: colors.textMuted, fontSize: 16, fontWeight: "800", fontVariant: ["tabular-nums"] },
+  timerHint: { color: colors.textFaint, fontSize: 12, marginLeft: "auto" },
   finishHint: { color: colors.textFaint, fontSize: 14, lineHeight: 20, marginTop: 12 },
 });

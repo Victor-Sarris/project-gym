@@ -10,7 +10,7 @@ from exercises.models import Exercise
 from planning.models import PlannedExercise
 
 from .models import PerformedExercise, PerformedSet, WorkoutRecord
-from .progress import session_points, streak_summary, suggestion
+from .progress import cardio_points, cardio_record, session_points, streak_summary, suggestion
 from .serializers import WorkoutRecordSerializer, WorkoutSessionSerializer
 
 
@@ -24,8 +24,8 @@ class WorkoutSessionView(APIView):
         data = serializer.validated_data
 
         ids = {e['exercise'] for e in data['exercises']}
-        allowed = set(Exercise.visible_to(request.user).filter(pk__in=ids).values_list('pk', flat=True))
-        if ids - allowed:
+        allowed = {ex.pk: ex for ex in Exercise.visible_to(request.user).filter(pk__in=ids)}
+        if ids - set(allowed):
             return Response({'exercises': ['Exercício não encontrado.']}, status=status.HTTP_400_BAD_REQUEST)
 
         record, _ = WorkoutRecord.objects.get_or_create(user=request.user, date=data['date'])
@@ -39,6 +39,14 @@ class WorkoutSessionView(APIView):
 
         record.exercises.all().delete()
         for order, item in enumerate(data['exercises']):
+            if allowed[item['exercise']].is_cardio:
+                if item.get('duration_minutes'):
+                    PerformedExercise.objects.create(
+                        workout_record=record, exercise_id=item['exercise'], order=order,
+                        sets_done=1, reps_done='', weight_used=0,
+                        duration_minutes=item['duration_minutes'], distance_km=item.get('distance_km') or None,
+                    )
+                continue
             sets = [s for s in item['sets'] if s['reps'] > 0]
             if not sets:
                 continue
@@ -69,26 +77,57 @@ class ProgressListView(APIView):
     def get(self, request):
         summary = {}
         for pe in performed_for(request.user):
+            cardio = pe.exercise.is_cardio
+            if cardio and not pe.duration_minutes:
+                continue
             item = summary.setdefault(pe.exercise_id, {
                 'exercise': pe.exercise_id,
                 'name': pe.exercise.name,
                 'primary_muscle': pe.exercise.primary_muscle,
                 'demonstration_url': absolute_url(request, pe.exercise.demonstration_url),
+                'is_cardio': cardio,
                 'sessions': 0,
                 'best_weight': 0,
+                'last_weight': 0,
             })
             item['sessions'] += 1
             item['last_date'] = pe.workout_record.date.isoformat()
-            item['last_weight'] = float(pe.weight_used)
-            item['best_weight'] = max(item['best_weight'], float(pe.weight_used))
+            if cardio:
+                distance = float(pe.distance_km) if pe.distance_km is not None else None
+                item['last_duration'] = pe.duration_minutes
+                item['last_distance'] = distance
+                item['best_duration'] = max(item.get('best_duration') or 0, pe.duration_minutes)
+                if distance:
+                    item['best_distance'] = max(item.get('best_distance') or 0, distance)
+            else:
+                item['last_weight'] = float(pe.weight_used)
+                item['best_weight'] = max(item['best_weight'], float(pe.weight_used))
         return Response(sorted(summary.values(), key=lambda i: i['last_date'], reverse=True))
 
 
 class ProgressDetailView(APIView):
     def get(self, request, exercise_id):
         exercise = get_object_or_404(Exercise.visible_to(request.user), pk=exercise_id)
-        points = session_points(performed_for(request.user, exercise.pk))
         planned = PlannedExercise.objects.filter(user=request.user, exercise=exercise).order_by('day_of_week').first()
+        if exercise.is_cardio:
+            points = cardio_points(performed_for(request.user, exercise.pk))
+            return Response({
+                'exercise': {
+                    'id': exercise.pk,
+                    'name': exercise.name,
+                    'primary_muscle': exercise.primary_muscle,
+                    'demonstration_url': absolute_url(request, exercise.demonstration_url),
+                    'is_cardio': True,
+                },
+                'planned': {
+                    'duration_minutes': planned.duration_minutes,
+                    'distance_km': float(planned.distance_km) if planned.distance_km is not None else None,
+                } if planned else None,
+                'points': points,
+                'record': cardio_record(points),
+                'suggestion': None,
+            })
+        points = session_points(performed_for(request.user, exercise.pk))
 
         record = None
         for p in points:

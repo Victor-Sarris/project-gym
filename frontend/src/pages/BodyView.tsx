@@ -294,7 +294,10 @@ function MeasurementSheet({
         </View>
       }
     >
-      <View style={{ paddingHorizontal: 16, gap: 14, paddingBottom: 8 }}>
+      <ScrollView
+        contentContainerStyle={{ paddingHorizontal: 16, gap: 14, paddingBottom: 8 }}
+        keyboardShouldPersistTaps="handled"
+      >
         <Stepper label="Peso" value={values.weight ?? ""} onChange={(t) => set("weight", t)} step={0.5} min={1} max={400} decimal unit="kg" />
 
         {showMore ? (
@@ -334,7 +337,7 @@ function MeasurementSheet({
             </>
           )}
         </TouchableOpacity>
-      </View>
+      </ScrollView>
     </BottomSheet>
   );
 }
