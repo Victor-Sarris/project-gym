@@ -27,6 +27,7 @@ class Command(BaseCommand):
                 'secondary_muscles': entry['secundarios'],
                 'equipment': entry['equipamento'],
                 'category': entry['categoria'],
+                'measure': 'time' if entry.get('medida') == 'tempo' else 'reps',
                 'demonstration_url': demo_url(entry),
                 'is_active': True,
             }

@@ -10,7 +10,9 @@ from exercises.models import Exercise
 from planning.models import PlannedExercise
 
 from .models import PerformedExercise, PerformedSet, WorkoutRecord
-from .progress import cardio_points, cardio_record, session_points, streak_summary, suggestion
+from .progress import (
+    cardio_points, cardio_record, session_points, streak_summary, suggestion, timed_points, timed_suggestion,
+)
 from .serializers import WorkoutRecordSerializer, WorkoutSessionSerializer
 
 
@@ -86,6 +88,7 @@ class ProgressListView(APIView):
                 'primary_muscle': pe.exercise.primary_muscle,
                 'demonstration_url': absolute_url(request, pe.exercise.demonstration_url),
                 'is_cardio': cardio,
+                'is_timed': pe.exercise.is_timed,
                 'sessions': 0,
                 'best_weight': 0,
                 'last_weight': 0,
@@ -99,6 +102,11 @@ class ProgressListView(APIView):
                 item['best_duration'] = max(item.get('best_duration') or 0, pe.duration_minutes)
                 if distance:
                     item['best_distance'] = max(item.get('best_distance') or 0, distance)
+            elif pe.exercise.is_timed:
+                seconds = max((int(s.reps) for s in pe.sets.all()), default=0)
+                item['last_time'] = seconds
+                item['best_time'] = max(item.get('best_time') or 0, seconds)
+                item['last_weight'] = float(pe.weight_used)
             else:
                 item['last_weight'] = float(pe.weight_used)
                 item['best_weight'] = max(item['best_weight'], float(pe.weight_used))
@@ -126,6 +134,27 @@ class ProgressDetailView(APIView):
                 'points': points,
                 'record': cardio_record(points),
                 'suggestion': None,
+            })
+        if exercise.is_timed:
+            points = timed_points(performed_for(request.user, exercise.pk))
+            record = None
+            for p in points:
+                for s in p['sets']:
+                    if record is None or (s['seconds'], s['weight']) > (record['seconds'], record['weight']):
+                        record = {**s, 'date': p['date']}
+            return Response({
+                'exercise': {
+                    'id': exercise.pk,
+                    'name': exercise.name,
+                    'primary_muscle': exercise.primary_muscle,
+                    'demonstration_url': absolute_url(request, exercise.demonstration_url),
+                    'is_timed': True,
+                },
+                'planned': {'sets': planned.sets, 'reps': planned.reps, 'weight': float(planned.weight_used)}
+                if planned else None,
+                'points': points,
+                'record': record,
+                'suggestion': timed_suggestion(points, planned),
             })
         points = session_points(performed_for(request.user, exercise.pk))
 

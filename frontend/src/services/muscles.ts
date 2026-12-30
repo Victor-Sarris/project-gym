@@ -18,6 +18,8 @@ export const MUSCLE_KEY_TO_GROUP: Record<string, string> = {
 
 // Mesmos nomes do cadastro de exercícios (backend/exercises/models.py)
 export const CARDIO = "Cardio";
+// Filtro da biblioteca: categoria "Calistenia" + tudo que é só com o peso do corpo
+export const CALISTHENICS = "Calistenia";
 // Grupos do filtro da biblioteca: cardio (corrida, bike, natação...) primeiro, para ser fácil de achar, e os músculos do mapa
 export const MUSCLE_GROUPS = [CARDIO, ...Object.values(MUSCLE_KEY_TO_GROUP)];
 

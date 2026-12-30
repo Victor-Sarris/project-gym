@@ -23,6 +23,10 @@ MUSCLE_CHOICES = [
 ]
 CARDIO = 'Cardio'
 
+MEASURE_REPS = 'reps'
+MEASURE_TIME = 'time'
+MEASURE_CHOICES = [(MEASURE_REPS, 'Repetições'), (MEASURE_TIME, 'Tempo (segundos)')]
+
 
 class Exercise(models.Model):
     # Identificador dos exercícios da biblioteca (exercises/data/biblioteca.json).
@@ -30,6 +34,8 @@ class Exercise(models.Model):
     source_id = models.CharField(max_length=100, unique=True, null=True, blank=True, editable=False)
     name = models.CharField(max_length=255)
     description = models.TextField(blank=True)
+    # Repetições (padrão) ou segundos por série (isometria)
+    measure = models.CharField(max_length=10, choices=MEASURE_CHOICES, default=MEASURE_REPS)
     primary_muscle = models.CharField(max_length=100, choices=MUSCLE_CHOICES)
     # Lista de nomes de MUSCLE_CHOICES, ex: ["Tríceps", "Ombros"]
     secondary_muscles = models.JSONField(default=list, blank=True)
@@ -46,6 +52,11 @@ class Exercise(models.Model):
 
     def __str__(self):
         return self.name
+
+    @property
+    def is_timed(self):
+        """Isometria (prancha, L-sit, parada de mão...): cada série é medida em segundos, não em repetições."""
+        return self.measure == MEASURE_TIME
 
     @property
     def is_cardio(self):

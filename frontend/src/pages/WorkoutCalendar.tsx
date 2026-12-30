@@ -264,7 +264,7 @@ export default function WorkoutCalendar() {
         {isLoading ? (
           <ActivityIndicator
             size="large"
-            color="#A3FF47"
+            color={colors.accent}
             style={{ marginVertical: 40 }}
           />
         ) : (
@@ -313,7 +313,7 @@ export default function WorkoutCalendar() {
           <Text style={styles.sectionTitle}>Sua Consistência</Text>
           <Text style={styles.sectionSubtitle}>
             Você treinou{" "}
-            <Text style={{ color: "#A3FF47", fontWeight: "bold" }}>
+            <Text style={{ color: colors.accent, fontWeight: "bold" }}>
               {monthWorkouts} {monthWorkouts === 1 ? "dia" : "dias"}
             </Text>{" "}
             neste mês.
@@ -425,7 +425,7 @@ const styles = StyleSheet.create({
     borderColor: "#222",
     alignItems: "center",
   },
-  statValue: { color: "#A3FF47", fontSize: 20, fontWeight: "800" },
+  statValue: { color: colors.accent, fontSize: 20, fontWeight: "800" },
   statLabel: {
     color: colors.textFaint,
     fontSize: 11,
@@ -472,18 +472,18 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginVertical: 2,
   },
-  dayCellCompleted: { backgroundColor: "#1B7339", borderRadius: 12 },
-  dayCellToday: { borderWidth: 1.5, borderColor: "#A3FF47", borderRadius: 12 },
+  dayCellCompleted: { backgroundColor: colors.accentDeep, borderRadius: 12 },
+  dayCellToday: { borderWidth: 1.5, borderColor: colors.accent, borderRadius: 12 },
   dayCellFuture: { opacity: 0.45 },
   dayText: { color: "#FFF", fontSize: 16, fontWeight: "600" },
   dayTextCompleted: { color: "#FFF", fontWeight: "800" },
-  dayTextToday: { color: "#A3FF47" },
+  dayTextToday: { color: colors.accent },
   dayTextFuture: { color: colors.textFaint },
   completedDot: {
     width: 4,
     height: 4,
     borderRadius: 2,
-    backgroundColor: "#A3FF47",
+    backgroundColor: colors.accent,
     marginTop: 2,
   },
   consistencySection: { marginTop: 32, marginBottom: 20 },
@@ -510,7 +510,7 @@ const styles = StyleSheet.create({
     borderRadius: 2,
     marginBottom: 4,
   },
-  contributionCellActive: { backgroundColor: "#A3FF47" },
+  contributionCellActive: { backgroundColor: colors.accent },
   infoTitle: {
     color: "#FFF",
     fontSize: 14,

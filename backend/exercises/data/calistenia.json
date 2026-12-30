@@ -1,0 +1,304 @@
+{
+  "versao": 1,
+  "fonte": "Exercícios de calistenia. Desenhos adaptados do Workout Guide (https://github.com/bryllim/workout-guide), de Bryl Lim, feito a partir do Everkinetic, licença CC BY-SA 4.0. Modificações: quadros convertidos em GIF 480x360 com traço claro em fundo escuro. Instruções escritas para o Project Gym. \"medida\": \"tempo\" = cada série é medida em segundos.",
+  "exercicios": [
+    {
+      "id": "pistol-squat",
+      "nome": "Agachamento pistola (pistol)",
+      "grupo": "Quadríceps",
+      "secundarios": [
+        "Glúteos",
+        "Posterior de coxa",
+        "Abdômen"
+      ],
+      "equipamento": "Peso corporal",
+      "categoria": "Calistenia",
+      "passos": [
+        "Fique em pé numa perna só, com a outra esticada à frente e os braços à frente para equilibrar.",
+        "Desça devagar dobrando o joelho de apoio, sem tirar o calcanhar do chão.",
+        "Vá até o fundo com a perna livre no ar, sem encostar no chão.",
+        "Suba empurrando o chão. Para aprender, desça até um banco ou segure num apoio."
+      ]
+    },
+    {
+      "id": "bulgarian-split-squat",
+      "nome": "Agachamento búlgaro",
+      "grupo": "Quadríceps",
+      "secundarios": [
+        "Glúteos",
+        "Posterior de coxa",
+        "Abdômen"
+      ],
+      "equipamento": "Halteres",
+      "categoria": "Calistenia",
+      "passos": [
+        "De costas para um banco, apoie o peito do pé de trás em cima dele.",
+        "Dê um passo largo à frente com a outra perna. Os halteres são opcionais.",
+        "Desça dobrando a perna da frente até a coxa ficar quase paralela ao chão.",
+        "Suba empurrando com o calcanhar da frente. Faça todas as repetições e troque de perna."
+      ]
+    },
+    {
+      "id": "single-leg-calf-raise",
+      "nome": "Panturrilha unilateral em pé",
+      "grupo": "Panturrilhas",
+      "secundarios": [
+        "Abdômen"
+      ],
+      "equipamento": "Peso corporal",
+      "categoria": "Calistenia",
+      "passos": [
+        "Fique numa perna só, de preferência com a ponta do pé num degrau e o calcanhar para fora.",
+        "Apoie uma mão em algo firme só para equilibrar.",
+        "Suba até ficar na ponta do pé, segure um instante e desça devagar, alongando bem.",
+        "Faça todas as repetições e troque de perna."
+      ]
+    },
+    {
+      "id": "hanging-leg-raise",
+      "nome": "Elevação de pernas na barra",
+      "grupo": "Abdômen",
+      "secundarios": [
+        "Antebraço"
+      ],
+      "equipamento": "Peso corporal",
+      "categoria": "Calistenia",
+      "passos": [
+        "Pendure-se na barra com os braços estendidos e o corpo parado, sem balançar.",
+        "Suba as pernas esticadas até ficarem paralelas ao chão (ou mais alto).",
+        "Desça devagar, sem deixar o corpo balançar.",
+        "Mais fácil: suba os joelhos dobrados até o peito."
+      ]
+    },
+    {
+      "id": "dragon-flag",
+      "nome": "Dragon flag",
+      "grupo": "Abdômen",
+      "secundarios": [
+        "Costas",
+        "Quadríceps",
+        "Lombar"
+      ],
+      "equipamento": "Peso corporal",
+      "categoria": "Calistenia",
+      "passos": [
+        "Deite num banco e segure firme atrás da cabeça.",
+        "Suba o corpo todo esticado, apoiado só na parte de cima das costas.",
+        "Desça devagar, como uma prancha, sem dobrar o quadril e sem encostar no banco.",
+        "Suba de novo. Para começar, faça só a descida ou dobre os joelhos."
+      ]
+    },
+    {
+      "id": "pike-push-up",
+      "nome": "Flexão pike (ombros)",
+      "grupo": "Ombros",
+      "secundarios": [
+        "Tríceps",
+        "Peito",
+        "Abdômen"
+      ],
+      "equipamento": "Peso corporal",
+      "categoria": "Calistenia",
+      "passos": [
+        "Comece na posição de flexão e leve o quadril para cima, formando um V invertido.",
+        "Aproxime os pés das mãos até o tronco ficar bem inclinado.",
+        "Dobre os cotovelos e leve a cabeça em direção ao chão, entre as mãos.",
+        "Empurre o chão até estender os braços. É o caminho para a flexão em parada de mão."
+      ]
+    },
+    {
+      "id": "wall-handstand-push-up",
+      "nome": "Flexão em parada de mão na parede",
+      "grupo": "Ombros",
+      "secundarios": [
+        "Tríceps",
+        "Trapézio",
+        "Abdômen"
+      ],
+      "equipamento": "Peso corporal",
+      "categoria": "Calistenia",
+      "passos": [
+        "Apoie as mãos no chão perto da parede e suba as pernas até encostarem nela.",
+        "Com o abdômen firme, dobre os cotovelos e desça a cabeça até perto do chão.",
+        "Empurre o chão até estender os braços de novo.",
+        "Se ainda não consegue, faça a flexão pike com os pés num banco."
+      ]
+    },
+    {
+      "id": "archer-push-up",
+      "nome": "Flexão arqueira",
+      "grupo": "Peito",
+      "secundarios": [
+        "Tríceps",
+        "Ombros",
+        "Abdômen"
+      ],
+      "equipamento": "Peso corporal",
+      "categoria": "Calistenia",
+      "passos": [
+        "Abra bem as mãos no chão, bem além da largura dos ombros.",
+        "Desça levando o peito na direção de uma das mãos, dobrando só esse braço.",
+        "O outro braço fica esticado para o lado, ajudando pouco.",
+        "Suba e repita para o outro lado. É o passo para a flexão com um braço."
+      ]
+    },
+    {
+      "id": "decline-push-up",
+      "nome": "Flexão com pés elevados",
+      "grupo": "Peito",
+      "secundarios": [
+        "Ombros",
+        "Tríceps",
+        "Abdômen"
+      ],
+      "equipamento": "Peso corporal",
+      "categoria": "Calistenia",
+      "passos": [
+        "Apoie os pés num banco ou degrau e as mãos no chão, um pouco além da largura dos ombros.",
+        "Com o corpo reto da cabeça aos pés, desça o peito até perto do chão.",
+        "Empurre o chão até estender os braços. Quanto mais alto o apoio dos pés, mais difícil."
+      ]
+    },
+    {
+      "id": "nordic-hamstring-curl",
+      "nome": "Flexão nórdica",
+      "grupo": "Posterior de coxa",
+      "secundarios": [
+        "Glúteos",
+        "Panturrilhas"
+      ],
+      "equipamento": "Peso corporal",
+      "categoria": "Calistenia",
+      "passos": [
+        "Ajoelhe e prenda os calcanhares embaixo de algo firme (ou peça para alguém segurar).",
+        "Com o corpo reto dos joelhos à cabeça, incline para a frente bem devagar.",
+        "Segure a descida com a parte de trás da coxa o quanto conseguir.",
+        "Apoie as mãos no chão no fim e empurre para voltar. Comece só com a descida."
+      ]
+    },
+    {
+      "id": "v-up",
+      "nome": "Abdominal canivete (V-up)",
+      "grupo": "Abdômen",
+      "secundarios": [
+        "Quadríceps"
+      ],
+      "equipamento": "Peso corporal",
+      "categoria": "Calistenia",
+      "passos": [
+        "Deite de costas com braços esticados acima da cabeça e pernas esticadas.",
+        "Suba braços e pernas ao mesmo tempo, tentando encostar as mãos nos pés.",
+        "O corpo forma um V, equilibrado no quadril.",
+        "Desça devagar sem deixar pernas e braços baterem no chão."
+      ]
+    },
+    {
+      "id": "plank",
+      "nome": "Prancha",
+      "grupo": "Abdômen",
+      "secundarios": [
+        "Ombros",
+        "Lombar"
+      ],
+      "equipamento": "Peso corporal",
+      "categoria": "Calistenia",
+      "passos": [
+        "Apoie os antebraços no chão, com os cotovelos embaixo dos ombros, e as pontas dos pés atrás.",
+        "Deixe o corpo reto da cabeça aos calcanhares, contraindo abdômen e glúteos.",
+        "Não deixe o quadril cair nem subir.",
+        "Segure o tempo da série respirando normalmente."
+      ],
+      "medida": "tempo"
+    },
+    {
+      "id": "hollow-body-hold",
+      "nome": "Canoinha (hollow body)",
+      "grupo": "Abdômen",
+      "secundarios": [
+        "Quadríceps"
+      ],
+      "equipamento": "Peso corporal",
+      "categoria": "Calistenia",
+      "passos": [
+        "Deite de costas e cole a lombar no chão.",
+        "Tire ombros e pernas do chão, com braços esticados acima da cabeça e pernas esticadas.",
+        "O corpo fica como uma canoa: só a lombar encosta no chão.",
+        "Segure o tempo da série. Mais fácil: dobre os joelhos ou deixe os braços ao lado do corpo."
+      ],
+      "medida": "tempo"
+    },
+    {
+      "id": "l-sit-hold",
+      "nome": "L-sit nas paralelas",
+      "grupo": "Abdômen",
+      "secundarios": [
+        "Tríceps",
+        "Quadríceps",
+        "Ombros"
+      ],
+      "equipamento": "Peso corporal",
+      "categoria": "Calistenia",
+      "passos": [
+        "Apoie as mãos nas paralelas e estenda os braços, com os ombros para baixo.",
+        "Suba as pernas esticadas até ficarem paralelas ao chão, formando um L.",
+        "Mantenha os joelhos esticados e as pontas dos pés para a frente.",
+        "Segure o tempo da série. Mais fácil: joelhos dobrados no peito (L-sit grupado)."
+      ],
+      "medida": "tempo"
+    },
+    {
+      "id": "dead-hang",
+      "nome": "Suspensão na barra",
+      "grupo": "Antebraço",
+      "secundarios": [
+        "Costas",
+        "Ombros",
+        "Abdômen"
+      ],
+      "equipamento": "Peso corporal",
+      "categoria": "Calistenia",
+      "passos": [
+        "Segure a barra com as mãos na largura dos ombros.",
+        "Fique pendurado com os braços esticados e o corpo parado, sem balançar.",
+        "Segure o tempo da série. Fortalece a pegada e prepara para a barra fixa."
+      ],
+      "medida": "tempo"
+    },
+    {
+      "id": "wall-sit",
+      "nome": "Cadeirinha na parede",
+      "grupo": "Quadríceps",
+      "secundarios": [
+        "Glúteos",
+        "Abdômen"
+      ],
+      "equipamento": "Peso corporal",
+      "categoria": "Calistenia",
+      "passos": [
+        "Encoste as costas na parede e desça até os joelhos ficarem dobrados em 90 graus.",
+        "Os joelhos ficam em cima dos tornozelos, com os pés firmes no chão.",
+        "Segure o tempo da série sem apoiar as mãos nas coxas."
+      ],
+      "medida": "tempo"
+    },
+    {
+      "id": "wall-handstand",
+      "nome": "Parada de mão na parede",
+      "grupo": "Ombros",
+      "secundarios": [
+        "Tríceps",
+        "Trapézio",
+        "Abdômen"
+      ],
+      "equipamento": "Peso corporal",
+      "categoria": "Calistenia",
+      "passos": [
+        "Apoie as mãos no chão perto da parede, na largura dos ombros.",
+        "Suba as pernas (uma de cada vez) até os pés encostarem na parede.",
+        "Empurre o chão com os braços esticados e deixe o corpo reto, com o abdômen firme.",
+        "Segure o tempo da série e desça com uma perna de cada vez."
+      ],
+      "medida": "tempo"
+    }
+  ]
+}

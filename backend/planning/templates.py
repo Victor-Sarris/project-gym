@@ -108,6 +108,24 @@ LEGS = [
     ('crunches', 3, '15', CURTO),
 ]
 
+# Calistenia: só barra fixa, paralelas e o peso do corpo
+CALIS_A = [
+    ('pull-ups', 3, '5-8', GRANDE),
+    ('chest-dips', 3, '6-10', GRANDE),
+    ('bulgarian-split-squat', 3, '10-12', MEDIO),
+    ('pike-push-up', 3, '8-10', MEDIO),
+    ('hanging-leg-raise', 3, '8-12', CURTO),
+    ('plank', 3, '30s', CURTO),
+]
+CALIS_B = [
+    ('body-row', 3, '8-12', GRANDE),
+    ('push-ups', 3, '10-15', MEDIO),
+    ('chin-ups', 3, '5-8', GRANDE),
+    ('decline-push-up', 3, '8-12', MEDIO),
+    ('single-leg-calf-raise', 3, '12-15', CURTO),
+    ('hollow-body-hold', 3, '20s', CURTO),
+]
+
 TEMPLATES = [
     {
         'id': 'full-body',
@@ -144,5 +162,13 @@ TEMPLATES = [
         },
     },
 ]
+
+TEMPLATES.append({
+    'id': 'calistenia',
+    'name': 'Calistenia',
+    'level': 'Iniciante',
+    'description': 'Só barra fixa, paralelas e o peso do corpo: dá para fazer em casa ou na praça. Dois treinos (A e B) alternados.',
+    'days': {0: ('Calistenia A', CALIS_A), 2: ('Calistenia B', CALIS_B), 4: ('Calistenia A', CALIS_A)},
+})
 
 TEMPLATES_BY_ID = {t['id']: t for t in TEMPLATES}

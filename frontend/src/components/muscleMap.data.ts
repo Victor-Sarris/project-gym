@@ -18,6 +18,8 @@
  * O estilo (cores, contornos, agrupamento por músculo do backend) é deste projeto.
  */
 
+import { colors } from "../theme";
+
 export type MuscleStatus = "untrained" | "recovering" | "trained";
 export type BodySex = "M" | "F";
 export type BodySide = "front" | "back";
@@ -53,18 +55,18 @@ export const BODY_COLORS = {
   part: "#333333", // cabeça, mãos, pés, joelhos
   outline: "#000000",
   muscleLine: "#161616",
-  selected: "#A3FF47", // contorno do músculo tocado: o verde-limão do app
+  selected: colors.accent, // contorno do músculo tocado: a cor de destaque do app
 };
 
-// Verdes do tema do app: treinado bem visível, recuperando mais apagado
+// Tons da cor do app (verde, vermelho ou azul): treinado bem visível, recuperando mais apagado
 export const STATUS_COLORS: Record<MuscleStatus, string> = {
   untrained: "#2A2A2A",
-  recovering: "#2E4F1C",
-  trained: "#58A02B",
+  recovering: colors.mapRecovering,
+  trained: colors.mapTrained,
 };
 
 /** Músculo em destaque na vista de perto (aparece ao tocar no mapa) */
-export const FOCUS_COLOR = "#58A02B";
+export const FOCUS_COLOR = colors.mapTrained;
 
 export interface BodyFigure {
   viewBox: string;

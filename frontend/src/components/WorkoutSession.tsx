@@ -36,6 +36,8 @@ interface Props {
   onDone: (message: string | null) => void;
 }
 
+const HOLD_PREP_MS = 5000;
+
 const clock = (totalSeconds: number) => {
   const s = Math.max(0, Math.round(totalSeconds));
   const h = Math.floor(s / 3600);
@@ -54,6 +56,8 @@ export default function WorkoutSession({ session, visible, onChange, onMinimize,
   const [finishing, setFinishing] = useState(false);
   const [duration, setDuration] = useState("45");
   const [saving, setSaving] = useState(false);
+  // Isometria (prancha, L-sit...): cronômetro da série, com alguns segundos para se posicionar
+  const [hold, setHold] = useState<{ exercise: number; set: number; startsAt: number; target: number; buzzed?: boolean } | null>(null);
   const scrollRef = useRef<ScrollViewInstance>(null);
 
   const index = Math.min(session.current, session.exercises.length - 1);
@@ -86,6 +90,16 @@ export default function WorkoutSession({ session, visible, onChange, onMinimize,
     }
   }, [now, restEndsAt]);
 
+  // Cronômetro da isometria: vibra quando começa a contar e marca a série sozinho no fim
+  useEffect(() => {
+    if (!hold) return;
+    if (now >= hold.startsAt + hold.target * 1000) finishHold(hold.target);
+    else if (!hold.buzzed && now >= hold.startsAt) {
+      Vibration.vibrate(150);
+      setHold({ ...hold, buzzed: true });
+    }
+  }, [now, hold]);
+
   useEffect(() => {
     scrollRef.current?.scrollTo({ y: 0, animated: false });
   }, [index]);
@@ -105,14 +119,46 @@ export default function WorkoutSession({ session, visible, onChange, onMinimize,
   const toggleSet = (setIndex: number) => {
     const set = exercise.sets[setIndex];
     if (!set.done && toNumber(set.reps) <= 0) {
-      return showAlert("Atenção", "Coloque quantas repetições você fez.");
+      return showAlert("Atenção", exercise.timed ? "Coloque quantos segundos você segurou." : "Coloque quantas repetições você fez.");
     }
+    if (hold?.set === setIndex && hold.exercise === index) setHold(null);
     updateSet(setIndex, { done: !set.done });
     if (!set.done) {
       const allDone = exercise.sets.every((s, j) => j === setIndex || s.done);
       // Último set do último exercício: não precisa descansar
       if (!(allDone && isLast)) startRest(parseRestSeconds(exercise.restTime));
     }
+  };
+
+  const startHold = () => {
+    const next = exercise.sets.findIndex((s) => !s.done);
+    if (next < 0) return;
+    const target = toNumber(exercise.sets[next].reps) || toNumber(exercise.targetReps.replace(/\D+/g, " ").trim().split(" ")[0]) || 30;
+    setRestEndsAt(null);
+    setRestFinished(false);
+    setHold({ exercise: index, set: next, startsAt: Date.now() + HOLD_PREP_MS, target });
+  };
+
+  /** Fim da série cronometrada: guarda os segundos, marca como feita e começa o descanso. */
+  const finishHold = (seconds: number) => {
+    if (!hold) return;
+    const h = hold;
+    setHold(null);
+    Vibration.vibrate(Platform.OS === "android" ? [0, 350, 150, 350] : 400);
+    const ex = session.exercises[h.exercise];
+    const exercises = session.exercises.map((e, i) =>
+      i !== h.exercise ? e : { ...e, sets: e.sets.map((s, j) => (j === h.set ? { ...s, reps: String(seconds), done: true } : s)) },
+    );
+    update({ ...session, exercises });
+    const allDone = ex.sets.every((s, j) => j === h.set || s.done);
+    if (!(allDone && h.exercise === session.exercises.length - 1)) startRest(parseRestSeconds(ex.restTime));
+  };
+
+  const stopHold = () => {
+    if (!hold) return;
+    // Ainda se posicionando: só cancela. Já contando: guarda o tempo que segurou.
+    if (now < hold.startsAt) setHold(null);
+    else finishHold(Math.max(1, Math.round((Date.now() - hold.startsAt) / 1000)));
   };
 
   const startRest = (seconds: number) => {
@@ -165,12 +211,16 @@ export default function WorkoutSession({ session, visible, onChange, onMinimize,
     updateCardio({ done: !c.done });
   };
 
-  const goTo = (next: number) => update({ ...session, current: Math.max(0, Math.min(session.exercises.length - 1, next)) });
+  const goTo = (next: number) => {
+    setHold(null);
+    update({ ...session, current: Math.max(0, Math.min(session.exercises.length - 1, next)) });
+  };
 
   const openFinish = () => {
     // Duração sugerida: o tempo com o modo treino aberto, mas nunca menos que o cardio anotado
     const elapsedMin = Math.round((Date.now() - session.startedAt) / 60000);
     setDuration(String(Math.max(1, elapsedMin, sessionTotals(session).cardioMinutes)));
+    setHold(null);
     setFinishing(true);
   };
 
@@ -222,6 +272,7 @@ export default function WorkoutSession({ session, visible, onChange, onMinimize,
   const cardio = exercise.cardio;
   const doneHere = cardio ? (cardio.done ? 1 : 0) : exercise.sets.filter((s) => s.done).length;
   const doneAll = cardio ? cardio.done : doneHere === exercise.sets.length;
+  const nextSet = Math.max(0, exercise.sets.findIndex((s) => !s.done));
   const nothingDone = totals.sets === 0 && totals.cardioMinutes === 0;
   const finishSummary = [
     totals.sets || !totals.cardioMinutes
@@ -359,8 +410,8 @@ export default function WorkoutSession({ session, visible, onChange, onMinimize,
             <>
           <View style={styles.tableHead}>
             <Text style={[styles.th, { width: 44 }]}>SÉRIE</Text>
-            <Text style={[styles.th, { flex: 1 }]}>CARGA (KG)</Text>
-            <Text style={[styles.th, { flex: 1 }]}>REPETIÇÕES</Text>
+            <Text style={[styles.th, { flex: 1 }]}>{exercise.timed ? "EXTRA (KG)" : "CARGA (KG)"}</Text>
+            <Text style={[styles.th, { flex: 1 }]}>{exercise.timed ? "SEGUNDOS" : "REPETIÇÕES"}</Text>
             <View style={{ width: TOUCH + 4 }} />
           </View>
           {exercise.sets.map((s, i) => (
@@ -387,8 +438,8 @@ export default function WorkoutSession({ session, visible, onChange, onMinimize,
                   keyboardType="number-pad"
                   inputMode="numeric"
                   selectTextOnFocus
-                  maxLength={3}
-                  accessibilityLabel={`Repetições da série ${i + 1}`}
+                  maxLength={exercise.timed ? 4 : 3}
+                  accessibilityLabel={exercise.timed ? `Segundos da série ${i + 1}` : `Repetições da série ${i + 1}`}
                 />
               </View>
               <TouchableOpacity
@@ -417,12 +468,55 @@ export default function WorkoutSession({ session, visible, onChange, onMinimize,
               {doneHere} de {exercise.sets.length} feitas
             </Text>
           </View>
+          {exercise.timed && !doneAll && !hold && (
+            <Button
+              label={`Cronometrar série ${nextSet + 1} · ${toNumber(exercise.sets[nextSet]?.reps) || 30}s`}
+              icon="stopwatch-outline"
+              variant="secondary"
+              onPress={startHold}
+              style={{ marginTop: 12 }}
+            />
+          )}
             </>
           )}
         </ScrollView>
 
+        {/* Série cronometrada (isometria) */}
+        {hold && (
+          <View style={styles.rest}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.restLabel}>
+                {now < hold.startsAt ? "Prepare-se" : `Série ${hold.set + 1} · segure firme`}
+              </Text>
+              <Text style={styles.restClock}>
+                {now < hold.startsAt
+                  ? Math.ceil((hold.startsAt - now) / 1000)
+                  : `${clock((now - hold.startsAt) / 1000)} / ${clock(hold.target)}`}
+              </Text>
+              <View style={styles.restTrack}>
+                <View
+                  style={[
+                    styles.restFill,
+                    { width: `${now < hold.startsAt ? 0 : Math.min(100, (100 * (now - hold.startsAt)) / (hold.target * 1000))}%` },
+                  ]}
+                />
+              </View>
+            </View>
+            <TouchableOpacity
+              style={[styles.restButton, styles.restSkip]}
+              onPress={stopHold}
+              accessibilityRole="button"
+              accessibilityLabel={now < hold.startsAt ? "Cancelar o cronômetro" : "Parar e guardar o tempo"}
+            >
+              <Text style={[styles.restButtonText, { color: colors.onAccent }]}>
+                {now < hold.startsAt ? "Cancelar" : "Parar"}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        )}
+
         {/* Descanso */}
-        {(restEndsAt || restFinished) && (
+        {!hold && (restEndsAt || restFinished) && (
           <View style={[styles.rest, restFinished && styles.restDone]}>
             {restFinished ? (
               <Text style={styles.restReady}>Descanso acabou. Próxima série!</Text>
@@ -529,7 +623,7 @@ const styles = StyleSheet.create({
 
   progress: { flexDirection: "row", gap: 4, paddingHorizontal: 16, paddingVertical: 10 },
   progressBar: { flex: 1, height: 6, borderRadius: 3, backgroundColor: "#2A2A2A" },
-  progressStarted: { backgroundColor: "#4C6B2C" },
+  progressStarted: { backgroundColor: colors.accentMid },
   progressDone: { backgroundColor: colors.accent },
   progressCurrent: { borderWidth: 1.5, borderColor: colors.text, height: 8, marginTop: -1 },
 
@@ -552,7 +646,7 @@ const styles = StyleSheet.create({
     padding: 6,
     marginBottom: 8,
   },
-  setRowDone: { borderColor: colors.accentBorder, backgroundColor: "#18200F" },
+  setRowDone: { borderColor: colors.accentBorder, backgroundColor: colors.accentTint },
   setNumber: { width: 38, textAlign: "center", color: colors.textMuted, fontSize: 16, fontWeight: "800" },
   setCell: { flex: 1, minWidth: 0 },
   setInput: {
@@ -652,7 +746,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
   },
-  timerOn: { borderColor: colors.accentBorder, backgroundColor: "#18200F" },
+  timerOn: { borderColor: colors.accentBorder, backgroundColor: colors.accentTint },
   timerText: { color: colors.textMuted, fontSize: 16, fontWeight: "800", fontVariant: ["tabular-nums"] },
   timerHint: { color: colors.textFaint, fontSize: 12, marginLeft: "auto" },
   finishHint: { color: colors.textFaint, fontSize: 14, lineHeight: 20, marginTop: 12 },

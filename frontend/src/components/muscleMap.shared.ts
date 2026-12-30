@@ -155,7 +155,7 @@ export function focusFrame(figures: Record<BodySide, BodyFigure>, group: MuscleG
 
   const w = box[2] - box[0];
   const h = box[3] - box[1];
-  // O músculo ocupa uns 2/3 do quadro; nem tão perto que vire só verde, nem maior que o desenho
+  // O músculo ocupa uns 2/3 do quadro; nem tão perto que vire só cor, nem maior que o desenho
   // (num braço, mostra o braço quase inteiro, não só o músculo)
   const minWidth = ONE_ARM.has(group) ? 360 : 280;
   const W = Math.min(Math.max(w / 0.62, (h / 0.66) * FOCUS_ASPECT, minWidth), vw);

@@ -54,7 +54,8 @@ class MuscleMapView(APIView):
             performed = list(record.exercises.select_related('exercise').prefetch_related('sets'))
             if performed:
                 items = [
-                    (pe.exercise, sum(s.reps * float(s.weight) for s in pe.sets.all()))
+                    # Isometria (prancha...) guarda segundos no lugar das repetições: não entra no volume
+                    (pe.exercise, 0 if pe.exercise.is_timed else sum(s.reps * float(s.weight) for s in pe.sets.all()))
                     for pe in performed
                 ]
             else:
@@ -63,7 +64,7 @@ class MuscleMapView(APIView):
                 ).select_related('exercise')
                 # Volume estimado: séries x repetições x carga
                 items = [
-                    (plan.exercise, plan.sets * parse_reps(plan.reps) * float(plan.weight_used))
+                    (plan.exercise, 0 if plan.exercise.is_timed else plan.sets * parse_reps(plan.reps) * float(plan.weight_used))
                     for plan in planned_for_day
                 ]
 

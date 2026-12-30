@@ -7,7 +7,7 @@ import { FOCUS_ASPECT, focusFrame } from "./muscleMap.shared";
 
 /**
  * Vista de perto do músculo tocado no mapa: o desenho "dá zoom" na região e só o músculo
- * escolhido fica verde, com o resto do corpo apagado.
+ * escolhido fica na cor do app, com o resto do corpo apagado.
  */
 export default function MuscleFocus({ group, sex = "M", style }: { group: string; sex?: BodySex; style?: ViewStyle }) {
   const fade = useRef(new Animated.Value(0)).current;

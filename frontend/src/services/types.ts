@@ -43,6 +43,8 @@ export interface Exercise {
   is_cardio?: boolean;
   duration_minutes?: number | null;
   distance_km?: number | null;
+  // Isometria (prancha, L-sit...): "reps" é o tempo de cada série, como "30s"
+  is_timed?: boolean;
 }
 
 // Exercício da biblioteca (GET /planning/library/)
@@ -57,6 +59,7 @@ export interface LibraryExercise {
   demonstration_url: string | null;
   is_custom?: boolean;
   is_cardio?: boolean;
+  is_timed?: boolean;
 }
 
 export interface DayPlan {
@@ -89,6 +92,8 @@ export interface SessionExercise {
   targetSets: number;
   targetReps: string;
   restTime: string;
+  /** Isometria: cada série é em segundos (o campo reps guarda os segundos) */
+  timed?: boolean;
   sets: SessionSet[];
   // Cardio: em vez de séries, tempo e distância
   cardio?: {
@@ -125,6 +130,9 @@ export interface ProgressItem {
   last_distance?: number | null;
   best_duration?: number;
   best_distance?: number;
+  is_timed?: boolean;
+  last_time?: number;
+  best_time?: number;
 }
 export interface ProgressPoint {
   date: string;
@@ -141,11 +149,25 @@ export interface CardioPoint {
   distance: number | null;
   pace: number | null; // minutos por km
 }
+export interface TimedPoint {
+  date: string;
+  best_time: number; // segundos
+  total_time: number;
+  extra_weight: number;
+  sets: { seconds: number; weight: number }[];
+}
 export interface ProgressDetail {
-  exercise: { id: number; name: string; primary_muscle: string; demonstration_url: string | null; is_cardio?: false };
+  exercise: { id: number; name: string; primary_muscle: string; demonstration_url: string | null; is_cardio?: false; is_timed?: false };
   planned: { sets: number; reps: string; weight: number } | null;
   points: ProgressPoint[];
   record: { reps: number; weight: number; date: string } | null;
+  suggestion: string | null;
+}
+export interface TimedProgressDetail {
+  exercise: { id: number; name: string; primary_muscle: string; demonstration_url: string | null; is_cardio?: false; is_timed: true };
+  planned: { sets: number; reps: string; weight: number } | null;
+  points: TimedPoint[];
+  record: { seconds: number; weight: number; date: string } | null;
   suggestion: string | null;
 }
 export interface CardioProgressDetail {

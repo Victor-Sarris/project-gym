@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "fonte": "Exercícios que não existem no Everkinetic, escritos para o Project Gym. Os GIFs deles (mesmo nome do id em static/exercises/gifs/) são desenhos próprios do app.",
+  "fonte": "Exercícios que não existem no Everkinetic. GIF (mesmo nome do id em static/exercises/gifs/) adaptado do Workout Guide (https://github.com/bryllim/workout-guide), de Bryl Lim, licença CC BY-SA 4.0: quadros convertidos em GIF 480x360 com traço claro em fundo escuro. Instruções escritas para o Project Gym.",
   "exercicios": [
     {
       "id": "barbell-hip-thrust",

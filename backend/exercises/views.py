@@ -26,7 +26,7 @@ class CustomExerciseSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Exercise
-        fields = ['name', 'primary_muscle', 'secondary_muscles', 'equipment', 'description', 'image']
+        fields = ['name', 'primary_muscle', 'secondary_muscles', 'equipment', 'description', 'measure', 'image']
 
     def validate_name(self, value):
         value = value.strip()

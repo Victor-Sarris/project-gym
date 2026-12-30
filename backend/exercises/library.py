@@ -3,6 +3,8 @@
 - data/biblioteca.json: ilustrações e instruções adaptadas do Everkinetic (CC BY-SA 4.0)
 - data/cardio.json: cardio, com ícones desenhados pelo app
 - data/extras.json: exercícios que o Everkinetic não tem (ex.: elevação pélvica), com GIF próprio
+- data/calistenia.json: calistenia (pistol, L-sit, parada de mão, dragon flag...), GIFs do Workout Guide
+  ("medida": "tempo" = série medida em segundos)
 Veja CREDITOS.md na raiz do projeto.
 """
 import json
@@ -18,6 +20,7 @@ DATA_FILE = Path(__file__).with_name('data') / 'biblioteca.json'
 CARDIO_FILE = Path(__file__).with_name('data') / 'cardio.json'
 # Exercícios que faltavam no Everkinetic, com GIF desenhado para o app
 EXTRA_FILE = Path(__file__).with_name('data') / 'extras.json'
+CALISTHENICS_FILE = Path(__file__).with_name('data') / 'calistenia.json'
 GIF_PATH = 'exercises/gifs/{}.gif'
 
 # Nomes que já existiam no app (cadastrados à mão) -> exercício da biblioteca.
@@ -49,7 +52,7 @@ def normalize(text):
 
 def load_entries():
     entries = []
-    for path in (DATA_FILE, EXTRA_FILE, CARDIO_FILE):
+    for path in (DATA_FILE, EXTRA_FILE, CALISTHENICS_FILE, CARDIO_FILE):
         with open(path, encoding='utf-8') as f:
             entries += json.load(f)['exercicios']
     return entries

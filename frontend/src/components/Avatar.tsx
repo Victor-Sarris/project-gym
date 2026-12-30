@@ -1,4 +1,5 @@
 import { Image, StyleSheet, Text, View } from "react-native";
+import { colors } from "../theme";
 
 interface AvatarProps {
   uri?: string | null;
@@ -35,7 +36,7 @@ export default function Avatar({ uri, name, size = 36, borderWidth = 2 }: Avatar
 }
 
 const styles = StyleSheet.create({
-  base: { borderColor: "#A3FF47", backgroundColor: "#1E1E1E" },
+  base: { borderColor: colors.accent, backgroundColor: "#1E1E1E" },
   placeholder: { alignItems: "center", justifyContent: "center" },
-  initials: { color: "#A3FF47", fontWeight: "800" },
+  initials: { color: colors.accent, fontWeight: "800" },
 });

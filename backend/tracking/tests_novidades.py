@@ -108,7 +108,7 @@ class TemplateAndCustomExerciseTests(BaseCase):
     def test_apply_template_replace_and_add(self):
         PlannedExercise.objects.create(user=self.user, exercise=self.bench, day_of_week=6, sets=3, reps='10')
         listing = self.client.get('/api/v1/planning/templates/').data
-        self.assertEqual(len(listing), 4)
+        self.assertEqual(len(listing), 5)
         week = self.client.post('/api/v1/planning/templates/abc/apply/', {'mode': 'replace'}, format='json').data
         self.assertEqual([len(d['exercises']) for d in week], [6, 0, 6, 0, 6, 0, 0])
         week = self.client.post('/api/v1/planning/templates/full-body/apply/', {'mode': 'add'}, format='json').data

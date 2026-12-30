@@ -26,9 +26,15 @@ licença MIT, (c) 2022 ELABBASSI Hicham.
 Os exercícios de cardio (`backend/exercises/data/cardio.json`) e os ícones deles
 (`frontend/src/components/CardioIcon.tsx`) foram feitos para o Project Gym e seguem a licença do resto do código.
 
-## Exercícios extras
+## Calistenia e exercícios extras (GIFs)
 
-Exercícios que o Everkinetic não tem, como a elevação pélvica com barra
-(`backend/exercises/data/extras.json`), e os GIFs deles (por exemplo
-`backend/exercises/static/exercises/gifs/barbell-hip-thrust.gif`) foram feitos para o Project Gym
-e seguem a licença do resto do código, não a CC BY-SA.
+Os GIFs dos exercícios de calistenia (`backend/exercises/data/calistenia.json`: pistol, agachamento
+búlgaro, L-sit, prancha, canoinha, dragon flag, flexão pike, parada de mão na parede, flexão nórdica...)
+e da elevação pélvica com barra (`backend/exercises/data/extras.json`) foram adaptados do
+**Workout Guide** (https://github.com/bryllim/workout-guide), de Bryl Lim, que por sua vez é feito a
+partir das ilustrações do Everkinetic. Licença **CC BY-SA 4.0**:
+https://creativecommons.org/licenses/by-sa/4.0/deed.pt_BR
+
+Modificações feitas: os quadros de cada exercício viraram um GIF 480x360 com traço claro em fundo
+escuro, recortado no desenho, no mesmo estilo dos outros GIFs do app. Esses GIFs continuam sob a
+CC BY-SA 4.0. Os nomes e as instruções em português foram escritos para o Project Gym.

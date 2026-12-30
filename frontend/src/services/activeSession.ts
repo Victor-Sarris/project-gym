@@ -57,6 +57,7 @@ export function buildSession(day: DayPlan, title: string, progress: ProgressItem
         targetSets: Math.max(1, Number(e.sets) || 1),
         targetReps: e.reps,
         restTime: e.restTime,
+        timed: e.is_timed || undefined,
         sets: Array.from({ length: Math.max(1, Number(e.sets) || 1) }, () => ({
           reps: firstNumber(e.reps),
           weight: formatNumber(weight),
@@ -82,7 +83,8 @@ export function sessionTotals(session: WorkoutSession) {
     for (const s of ex.sets) {
       if (!s.done) continue;
       sets += 1;
-      volume += toNumber(s.reps) * toNumber(s.weight);
+      // Isometria: "reps" são segundos, não entra no volume
+      if (!ex.timed) volume += toNumber(s.reps) * toNumber(s.weight);
     }
   }
   return { sets, volume: Math.round(volume), cardioMinutes: Math.round(cardioMinutes) };

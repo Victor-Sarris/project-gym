@@ -41,7 +41,8 @@ export function estimateWorkoutMinutes(exercises: Exercise[]): number {
   const seconds = exercises.reduce((total, e) => {
     if (e.is_cardio) return total + (e.duration_minutes || 30) * 60;
     const sets = Math.max(1, Number(e.sets) || 1);
-    return total + sets * 40 + (sets - 1) * parseRestSeconds(e.restTime);
+    const work = e.is_timed ? Number((e.reps || "").match(/\d+/)?.[0]) || 30 : 40;
+    return total + sets * work + (sets - 1) * parseRestSeconds(e.restTime);
   }, 0);
   return Math.max(10, Math.round((seconds / 60 + 5) / 5) * 5);
 }

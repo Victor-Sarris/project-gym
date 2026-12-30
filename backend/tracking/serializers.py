@@ -30,7 +30,8 @@ class CalendarQuerySerializer(serializers.Serializer):
 
 
 class SessionSetSerializer(serializers.Serializer):
-    reps = serializers.IntegerField(min_value=0, max_value=500)
+    # Repetições; nas isometrias (prancha, L-sit...) são os segundos segurados
+    reps = serializers.IntegerField(min_value=0, max_value=3600)
     weight = serializers.FloatField(min_value=0, max_value=9999)
 
 

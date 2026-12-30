@@ -22,6 +22,7 @@ import {
   ChipScroller,
   EmptyState,
   ScreenHeader,
+  SegmentedControl,
   Stepper,
   formatNumber,
   textStyles,
@@ -30,14 +31,23 @@ import {
 } from "../components/ui";
 import { apiService, getErrorMessage } from "../services/api";
 import { confirmAction, showAlert } from "../services/alert";
-import { EQUIPMENTS, MUSCLE_GROUPS, muscleSummary } from "../services/muscles";
+import { CALISTHENICS, CARDIO, EQUIPMENTS, MUSCLE_GROUPS, muscleSummary } from "../services/muscles";
 import { syncReminders } from "../services/reminders";
 import { DayPlan, Exercise, LibraryExercise, WorkoutTemplate } from "../services/types";
 import { estimateWorkoutMinutes, exerciseTarget } from "../services/workout";
 import { colors, DAY_FULL, DAY_SHORT, radius, TOUCH, weekdayIndex } from "../theme";
 
 const CREDITS_URL = "https://github.com/everkinetic/data";
+const WORKOUT_GUIDE_URL = "https://github.com/bryllim/workout-guide";
 const REPS_OPTIONS = ["6-8", "8-10", "8-12", "10-12", "12-15", "15-20"];
+// Isometria (prancha, L-sit...): segundos por série
+const HOLD_OPTIONS = ["20", "30", "45", "60", "90"];
+/** "30s" -> "30"; "1 min" -> "60"; sem número -> "30" */
+const holdSeconds = (reps?: string) => {
+  const n = Number((reps || "").match(/\d+/)?.[0]);
+  if (!n) return "30";
+  return String(/min/.test(reps || "") ? n * 60 : n);
+};
 const REST_OPTIONS = ["30s", "45s", "1 min", "90s", "2 min", "3 min"];
 
 // Texto nos campos numéricos, para dar para digitar "12,5"
@@ -50,6 +60,8 @@ interface ConfigForm {
   // Cardio
   duration: string;
   distance: string;
+  // Isometria: segundos por série
+  seconds: string;
 }
 const DEFAULT_CONFIG: ConfigForm = {
   sets: "3",
@@ -59,6 +71,7 @@ const DEFAULT_CONFIG: ConfigForm = {
   notes: "",
   duration: "30",
   distance: "",
+  seconds: "30",
 };
 
 // Exercício aberto no painel (da biblioteca ou de um cartão do plano)
@@ -73,6 +86,7 @@ interface SelectedExercise {
   demonstration_url?: string | null;
   is_custom?: boolean;
   is_cardio?: boolean;
+  is_timed?: boolean;
 }
 
 // Busca sem acento e sem diferença de maiúsculas ("triceps" acha "Tríceps")
@@ -139,6 +153,7 @@ export default function WorkoutPlanner({ initialDay, initialLibraryMuscle, onSta
   const [newMuscle, setNewMuscle] = useState("");
   const [newEquipment, setNewEquipment] = useState("");
   const [newPhoto, setNewPhoto] = useState<string | null>(null);
+  const [newTimed, setNewTimed] = useState(false);
 
   // Treinos prontos
   const [templates, setTemplates] = useState<WorkoutTemplate[]>([]);
@@ -187,7 +202,10 @@ export default function WorkoutPlanner({ initialDay, initialLibraryMuscle, onSta
   const filteredLibrary = useMemo(() => {
     const words = normalize(searchQuery).split(/\s+/).filter(Boolean);
     return library.filter((e) => {
-      if (filterMuscle && e.primary_muscle !== filterMuscle) return false;
+      // "Calistenia": os exercícios de calistenia e tudo que é só com o peso do corpo
+      if (filterMuscle === CALISTHENICS) {
+        if (e.category !== CALISTHENICS && e.equipment !== "Peso corporal") return false;
+      } else if (filterMuscle && e.primary_muscle !== filterMuscle) return false;
       if (filterEquipment && e.equipment !== filterEquipment) return false;
       const text = normalize(`${e.name} ${e.primary_muscle} ${e.equipment}`);
       return words.every((w) => text.includes(w));
@@ -222,6 +240,7 @@ export default function WorkoutPlanner({ initialDay, initialLibraryMuscle, onSta
       demonstration_url: planned.demonstration_url,
       is_custom: planned.is_custom,
       is_cardio: planned.is_cardio,
+      is_timed: planned.is_timed,
     });
     setConfig({
       sets: String(planned.sets),
@@ -231,6 +250,7 @@ export default function WorkoutPlanner({ initialDay, initialLibraryMuscle, onSta
       notes: planned.notes || "",
       duration: String(planned.duration_minutes || 30),
       distance: planned.distance_km ? formatNumber(planned.distance_km) : "",
+      seconds: holdSeconds(planned.reps),
     });
     setTargetDay(selectedDay);
     setEditing(planned);
@@ -247,6 +267,7 @@ export default function WorkoutPlanner({ initialDay, initialLibraryMuscle, onSta
     setNewMuscle(filterMuscle);
     setNewEquipment("");
     setNewPhoto(null);
+    setNewTimed(false);
     setSheet("create");
   };
 
@@ -268,6 +289,7 @@ export default function WorkoutPlanner({ initialDay, initialLibraryMuscle, onSta
         secondary_muscles: [],
         equipment: newEquipment,
         description: "",
+        measure: newTimed && newMuscle !== CARDIO ? "time" : "reps",
         ...(newPhoto ? { image: newPhoto } : {}),
       });
       setLibrary((items) => [...items, created].sort((a, b) => a.name.localeCompare(b.name, "pt-BR")));
@@ -372,7 +394,13 @@ export default function WorkoutPlanner({ initialDay, initialLibraryMuscle, onSta
       showAlert("Atenção", "Séries deve ser um número inteiro entre 1 e 50.");
       return null;
     }
-    if (!config.reps.trim()) {
+    const timed = !!selectedExercise?.is_timed;
+    const seconds = Number(config.seconds);
+    if (timed && (!Number.isInteger(seconds) || seconds < 5 || seconds > 3600)) {
+      showAlert("Atenção", "O tempo de cada série deve ficar entre 5 e 3600 segundos.");
+      return null;
+    }
+    if (!timed && !config.reps.trim()) {
       showAlert("Atenção", "Informe as repetições (ex: 10 ou 8-12).");
       return null;
     }
@@ -383,7 +411,7 @@ export default function WorkoutPlanner({ initialDay, initialLibraryMuscle, onSta
     return {
       exercise: selectedExercise!.id,
       sets,
-      reps: config.reps.trim(),
+      reps: timed ? `${seconds}s` : config.reps.trim(),
       weight,
       restTime: config.restTime,
       notes: config.notes,
@@ -684,7 +712,7 @@ export default function WorkoutPlanner({ initialDay, initialLibraryMuscle, onSta
             <View>
               <ChipScroller>
                 <Chip label="Todos" small active={!filterMuscle} onPress={() => setFilterMuscle("")} />
-                {MUSCLE_GROUPS.map((m) => (
+                {[CARDIO, CALISTHENICS, ...MUSCLE_GROUPS.filter((m) => m !== CARDIO)].map((m) => (
                   <Chip
                     key={m}
                     label={m}
@@ -736,7 +764,9 @@ export default function WorkoutPlanner({ initialDay, initialLibraryMuscle, onSta
                         {item.name}
                       </Text>
                       <Text style={styles.rowMeta} numberOfLines={1}>
-                        {[item.primary_muscle, item.equipment || "Livre"].join(" · ")}
+                        {[item.primary_muscle, item.equipment || "Livre", item.is_timed ? "por tempo" : null]
+                          .filter(Boolean)
+                          .join(" · ")}
                       </Text>
                     </View>
                     {item.is_custom && <Text style={styles.mineTag}>MEU</Text>}
@@ -760,11 +790,17 @@ export default function WorkoutPlanner({ initialDay, initialLibraryMuscle, onSta
                 }
                 ListFooterComponent={
                   library.length > 0 ? (
-                    <TouchableOpacity onPress={() => Linking.openURL(CREDITS_URL)}>
-                      <Text style={styles.credits}>
-                        Ilustrações e instruções adaptadas do Everkinetic (Greg Priday) · licença CC BY-SA 4.0
-                      </Text>
-                    </TouchableOpacity>
+                    <Text style={styles.credits}>
+                      Ilustrações e instruções adaptadas do{" "}
+                      <Text style={styles.creditsLink} onPress={() => Linking.openURL(CREDITS_URL)}>
+                        Everkinetic
+                      </Text>{" "}
+                      (Greg Priday) e ilustrações do{" "}
+                      <Text style={styles.creditsLink} onPress={() => Linking.openURL(WORKOUT_GUIDE_URL)}>
+                        Workout Guide
+                      </Text>{" "}
+                      (Bryl Lim) · licença CC BY-SA 4.0
+                    </Text>
                   ) : undefined
                 }
               />
@@ -864,8 +900,21 @@ export default function WorkoutPlanner({ initialDay, initialLibraryMuscle, onSta
                 max={20}
                 style={{ flex: 1 }}
               />
+              {selectedExercise.is_timed && (
+                <Stepper
+                  label="Tempo por série"
+                  value={config.seconds}
+                  onChange={(seconds) => setConfig({ ...config, seconds })}
+                  step={5}
+                  min={5}
+                  max={3600}
+                  unit="s"
+                  style={{ flex: 1 }}
+                />
+              )}
+              {!selectedExercise.is_timed && (
               <Stepper
-                label="Carga"
+                label={selectedExercise.equipment === "Peso corporal" ? "Carga extra" : "Carga"}
                 value={config.weight}
                 onChange={(weight) => setConfig({ ...config, weight })}
                 step={2.5}
@@ -875,8 +924,38 @@ export default function WorkoutPlanner({ initialDay, initialLibraryMuscle, onSta
                 unit="kg"
                 style={{ flex: 1 }}
               />
+              )}
             </View>
 
+            {selectedExercise.is_timed ? (
+              <>
+                <View style={styles.optionWrap}>
+                  {HOLD_OPTIONS.map((s) => (
+                    <Chip
+                      key={s}
+                      label={`${s}s`}
+                      small
+                      active={config.seconds === s}
+                      onPress={() => setConfig({ ...config, seconds: s })}
+                    />
+                  ))}
+                </View>
+                <View style={[styles.stepperRow, { marginTop: 14 }]}>
+                  <Stepper
+                    label="Carga extra (opcional)"
+                    value={config.weight}
+                    onChange={(weight) => setConfig({ ...config, weight })}
+                    step={2.5}
+                    min={0}
+                    max={999}
+                    decimal
+                    unit="kg"
+                    style={{ flex: 1 }}
+                  />
+                </View>
+              </>
+            ) : (
+              <>
             <Text style={styles.fieldLabel}>Repetições</Text>
             <TextInput
               style={styles.input}
@@ -891,6 +970,8 @@ export default function WorkoutPlanner({ initialDay, initialLibraryMuscle, onSta
                 <Chip key={r} label={r} small active={config.reps === r} onPress={() => setConfig({ ...config, reps: r })} />
               ))}
             </View>
+              </>
+            )}
 
             <Text style={styles.fieldLabel}>Descanso entre séries</Text>
             <View style={styles.optionWrap}>
@@ -992,6 +1073,20 @@ export default function WorkoutPlanner({ initialDay, initialLibraryMuscle, onSta
                 <Chip key={m} label={m} small active={newMuscle === m} onPress={() => setNewMuscle(m)} />
               ))}
             </View>
+            {newMuscle !== CARDIO && (
+              <>
+                <Text style={styles.fieldLabel}>Como você conta</Text>
+                <SegmentedControl
+                  value={newTimed ? "time" : "reps"}
+                  onChange={(v) => setNewTimed(v === "time")}
+                  style={{ marginHorizontal: 0 }}
+                  options={[
+                    { value: "reps", label: "Por repetições" },
+                    { value: "time", label: "Por tempo" },
+                  ]}
+                />
+              </>
+            )}
             <Text style={styles.fieldLabel}>Equipamento (opcional)</Text>
             <View style={[styles.optionWrap, { marginTop: 0 }]}>
               {EQUIPMENTS.map((eq) => (
@@ -1183,9 +1278,9 @@ const styles = StyleSheet.create({
     fontSize: 12,
     textAlign: "center",
     marginTop: 16,
-    textDecorationLine: "underline",
     lineHeight: 18,
   },
+  creditsLink: { textDecorationLine: "underline", color: colors.textMuted },
 
   // Configuração
   configContent: { paddingHorizontal: 16, paddingBottom: 24 },

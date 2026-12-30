@@ -9,6 +9,7 @@ import {
   ProgressDetail,
   ProgressItem,
   RegisterData,
+  TimedProgressDetail,
   UserProfile,
   WeekSummary,
   WorkoutRecord,
@@ -171,6 +172,8 @@ export const apiService = {
     secondary_muscles: string[];
     equipment: string;
     description: string;
+    /** "time": cada série é em segundos (prancha, isometria) */
+    measure?: "reps" | "time";
     image?: string;
   }): Promise<LibraryExercise> => (await api.post("/exercises/", data)).data,
   deleteCustomExercise: async (id: number): Promise<void> => {
@@ -265,7 +268,7 @@ export const apiService = {
   // --- EVOLUÇÃO E META ---
   getProgressList: (): Promise<ProgressItem[]> =>
     cached("progress", async () => (await api.get("/tracking/progress/")).data),
-  getProgress: (exerciseId: number): Promise<ProgressDetail | CardioProgressDetail> =>
+  getProgress: (exerciseId: number): Promise<ProgressDetail | CardioProgressDetail | TimedProgressDetail> =>
     cached(`progress-${exerciseId}`, async () => (await api.get(`/tracking/progress/${exerciseId}/`)).data),
   getSummary: (): Promise<WeekSummary> =>
     cached("summary", async () => (await api.get("/tracking/summary/")).data),

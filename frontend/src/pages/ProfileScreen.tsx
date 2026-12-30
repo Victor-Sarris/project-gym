@@ -27,7 +27,8 @@ import {
   saveReminderSettings,
 } from "../services/reminders";
 import { Sex, UserProfile } from "../services/types";
-import { colors, radius, TOUCH } from "../theme";
+import { restartApp } from "../services/restart";
+import { colors, getTheme, radius, saveTheme, ThemeId, THEMES, TOUCH } from "../theme";
 
 const REMINDER_HOURS = [6, 7, 12, 17, 18, 19, 20];
 
@@ -102,6 +103,13 @@ export default function ProfileScreen({ onLogout, onProfileChange }: ProfileScre
       .finally(() => setIsLoading(false));
     getReminderSettings().then(setReminder);
   }, []);
+
+  // Cor do app: salva no aparelho e reabre o app para aplicar em todas as telas
+  const changeTheme = async (id: ThemeId) => {
+    if (id === getTheme()) return;
+    await saveTheme(id);
+    if (!(await restartApp())) showToast("A cor nova aparece quando você abrir o app de novo");
+  };
 
   // Meta semanal: salva na hora, sem precisar de "Editar"
   const changeGoal = async (delta: 1 | -1) => {
@@ -235,7 +243,7 @@ export default function ProfileScreen({ onLogout, onProfileChange }: ProfileScre
           alignItems: "center",
         }}
       >
-        <ActivityIndicator size="large" color="#A3FF47" />
+        <ActivityIndicator size="large" color={colors.accent} />
       </View>
     );
   }
@@ -342,7 +350,7 @@ export default function ProfileScreen({ onLogout, onProfileChange }: ProfileScre
                       !isEditing && !active && { opacity: 0.4 },
                     ]}
                   >
-                    <Ionicons name={option === "M" ? "male" : "female"} size={16} color={active ? "#A3FF47" : "#888"} />
+                    <Ionicons name={option === "M" ? "male" : "female"} size={16} color={active ? colors.accent : "#888"} />
                     <Text style={[styles.sexText, active && styles.sexTextActive]}>
                       {option === "M" ? "Masculino" : "Feminino"}
                     </Text>
@@ -355,7 +363,7 @@ export default function ProfileScreen({ onLogout, onProfileChange }: ProfileScre
 
         {!isEditing && (
           <View style={styles.bmiCard}>
-            <Ionicons name="analytics-outline" size={24} color="#A3FF47" />
+            <Ionicons name="analytics-outline" size={24} color={colors.accent} />
             <View style={{ marginLeft: 12, flex: 1 }}>
               {bmi ? (
                 <>
@@ -452,6 +460,31 @@ export default function ProfileScreen({ onLogout, onProfileChange }: ProfileScre
                 </Text>
               </View>
             )}
+
+            <View style={styles.routineDivider} />
+
+            <Text style={styles.routineTitle}>Cor do app</Text>
+            <Text style={styles.routineDesc}>Muda os botões, os destaques e o mapa muscular.</Text>
+            <View style={styles.themeRow} accessibilityRole="radiogroup">
+              {THEMES.map((t) => {
+                const active = getTheme() === t.id;
+                return (
+                  <TouchableOpacity
+                    key={t.id}
+                    style={[styles.themeOption, active && { borderColor: t.color }]}
+                    onPress={() => changeTheme(t.id)}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: active }}
+                    accessibilityLabel={`Cor ${t.label}`}
+                  >
+                    <View style={[styles.themeSwatch, { backgroundColor: t.color }]}>
+                      {active && <Ionicons name="checkmark" size={18} color={colors.onAccent} />}
+                    </View>
+                    <Text style={[styles.themeLabel, active && { color: colors.text }]}>{t.label}</Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
           </View>
         )}
 
@@ -520,6 +553,18 @@ const styles = StyleSheet.create({
   routineTitle: { color: colors.text, fontSize: 16, fontWeight: "700" },
   routineDesc: { color: colors.textFaint, fontSize: 13, lineHeight: 18, marginTop: 2 },
   routineDivider: { height: 1, backgroundColor: colors.border, marginVertical: 14 },
+  themeRow: { flexDirection: "row", gap: 10, marginTop: 12 },
+  themeOption: {
+    flex: 1,
+    alignItems: "center",
+    gap: 6,
+    paddingVertical: 10,
+    borderRadius: radius.md,
+    borderWidth: 1.5,
+    borderColor: colors.border,
+  },
+  themeSwatch: { width: 30, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center" },
+  themeLabel: { color: colors.textMuted, fontSize: 13, fontWeight: "700" },
   goalStepper: { flexDirection: "row", alignItems: "center", gap: 4 },
   goalButton: {
     width: TOUCH,
@@ -546,7 +591,7 @@ const styles = StyleSheet.create({
   avatarContainer: {
     position: "relative",
     marginBottom: 16,
-    shadowColor: "#A3FF47",
+    shadowColor: colors.accent,
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.15,
     shadowRadius: 20,
@@ -556,7 +601,7 @@ const styles = StyleSheet.create({
     position: "absolute",
     bottom: 0,
     right: 0,
-    backgroundColor: "#A3FF47",
+    backgroundColor: colors.accent,
     width: 32,
     height: 32,
     borderRadius: 16,
@@ -607,20 +652,20 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#2A2A2A",
   },
-  sexChipActive: { borderColor: "#A3FF47", backgroundColor: "rgba(163, 255, 71, 0.1)" },
+  sexChipActive: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
   sexText: { color: "#888", fontWeight: "600" },
-  sexTextActive: { color: "#A3FF47" },
+  sexTextActive: { color: colors.accent },
   bmiCard: {
     flexDirection: "row",
     alignItems: "flex-start",
-    backgroundColor: "rgba(27, 115, 57, 0.1)",
+    backgroundColor: colors.accentSoft,
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: "rgba(27, 115, 57, 0.25)",
+    borderColor: colors.accentBorder,
     marginBottom: 20,
   },
-  bmiTitle: { color: "#A3FF47", fontSize: 15, fontWeight: "800", marginBottom: 4 },
+  bmiTitle: { color: colors.accent, fontSize: 15, fontWeight: "800", marginBottom: 4 },
   bmiDesc: { color: colors.textMuted, fontSize: 13, lineHeight: 19 },
   actionContainer: { marginTop: 10 },
 });

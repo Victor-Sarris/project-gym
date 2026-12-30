@@ -14,6 +14,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { apiService, getErrorMessage } from "../services/api";
 import { Sex } from "../services/types";
+import { colors } from "../theme";
 
 interface LoginScreenProps {
   onAuthenticated: () => void;
@@ -114,7 +115,7 @@ export default function LoginScreen({ onAuthenticated }: LoginScreenProps) {
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.brand}>
-          <Ionicons name="pulse" size={34} color="#A3FF47" />
+          <Ionicons name="pulse" size={34} color={colors.accent} />
           <Text style={styles.brandText}>PROJECT GYM</Text>
         </View>
         <Text style={styles.title}>
@@ -248,7 +249,7 @@ export default function LoginScreen({ onAuthenticated }: LoginScreenProps) {
                   <Ionicons
                     name={option === "M" ? "male" : "female"}
                     size={16}
-                    color={sex === option ? "#A3FF47" : "#888"}
+                    color={sex === option ? colors.accent : "#888"}
                   />
                   <Text style={[styles.sexText, sex === option && styles.sexTextActive]}>
                     {option === "M" ? "Masculino" : "Feminino"}
@@ -386,9 +387,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#2A2A2A",
   },
-  sexChipActive: { borderColor: "#A3FF47", backgroundColor: "rgba(163, 255, 71, 0.1)" },
+  sexChipActive: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
   sexText: { color: "#888", fontWeight: "600" },
-  sexTextActive: { color: "#A3FF47" },
+  sexTextActive: { color: colors.accent },
   errorBox: {
     flexDirection: "row",
     alignItems: "center",
@@ -402,7 +403,7 @@ const styles = StyleSheet.create({
   },
   errorText: { color: "#FF8A8A", fontSize: 13, flex: 1 },
   submit: {
-    backgroundColor: "#A3FF47",
+    backgroundColor: colors.accent,
     height: 56,
     borderRadius: 16,
     alignItems: "center",
@@ -413,7 +414,7 @@ const styles = StyleSheet.create({
   switch: { alignItems: "center", marginTop: 18, padding: 12 },
   forgot: { alignItems: "center", marginTop: 10, padding: 10 },
   forgotText: { color: "#B0B0B0", fontSize: 14, fontWeight: "600", textDecorationLine: "underline" },
-  info: { color: "#A3FF47", fontSize: 13, marginBottom: 14, marginLeft: 4, lineHeight: 18 },
+  info: { color: colors.accent, fontSize: 13, marginBottom: 14, marginLeft: 4, lineHeight: 18 },
   switchText: { color: "#A0A0A0", fontSize: 15 },
-  switchLink: { color: "#A3FF47", fontWeight: "700" },
+  switchLink: { color: colors.accent, fontWeight: "700" },
 });

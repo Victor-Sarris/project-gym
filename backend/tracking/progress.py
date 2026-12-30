@@ -38,6 +38,36 @@ def session_points(performed_list):
     return points
 
 
+def timed_points(performed_list):
+    """Isometria: cada série guarda os segundos em "reps". Um ponto por dia com o maior tempo segurado."""
+    points = []
+    for pe in performed_list:
+        sets = [(int(s.reps), float(s.weight)) for s in pe.sets.all()]
+        if not sets:
+            continue
+        points.append({
+            'date': pe.workout_record.date.isoformat(),
+            'best_time': max(r for r, _ in sets),
+            'total_time': sum(r for r, _ in sets),
+            'extra_weight': max(w for _, w in sets),
+            'sets': [{'seconds': r, 'weight': w} for r, w in sets],
+        })
+    return points
+
+
+def timed_suggestion(points, planned):
+    """Duas vezes seguidas segurando o tempo do plano em todas as séries: sugere segurar mais."""
+    if not planned or len(points) < 2:
+        return None
+    goal = target_reps(planned.reps)
+    if not goal:
+        return None
+    if not all(len(p['sets']) >= planned.sets and all(s['seconds'] >= goal for s in p['sets'][:planned.sets])
+               for p in points[-2:]):
+        return None
+    return f'Você segurou {planned.sets}×{goal}s nas duas últimas vezes. Tente {goal + max(5, round(goal * 0.15 / 5) * 5)}s no próximo treino.'
+
+
 def cardio_points(performed_list):
     """Cardio: um ponto por dia com tempo, distância e ritmo (min/km)."""
     points = []

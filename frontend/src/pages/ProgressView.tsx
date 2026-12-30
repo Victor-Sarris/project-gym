@@ -16,7 +16,7 @@ import ExerciseMedia from "../components/ExerciseMedia";
 import LineChart from "../components/LineChart";
 import { EmptyState, formatNumber, SegmentedControl, useBottomSpace } from "../components/ui";
 import { apiService } from "../services/api";
-import { CardioProgressDetail, ProgressDetail, ProgressItem } from "../services/types";
+import { CardioProgressDetail, ProgressDetail, ProgressItem, TimedProgressDetail } from "../services/types";
 import { formatPace } from "../services/workout";
 import { colors, radius } from "../theme";
 
@@ -24,6 +24,9 @@ const shortDate = (iso: string) => {
   const [, m, d] = iso.split("-");
   return `${d}/${m}`;
 };
+
+/** 45 -> "45s", 90 -> "1:30" */
+const seconds = (s: number) => (s < 60 ? `${s}s` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`);
 
 const longDate = (iso: string) =>
   new Date(`${iso}T12:00:00`).toLocaleDateString("pt-BR", { day: "numeric", month: "short" }).replace(".", "");
@@ -83,8 +86,14 @@ export default function ProgressView() {
             ? item.last_distance
               ? `${formatNumber(item.last_distance)} km`
               : `${item.last_duration} min`
-            : `${formatNumber(item.last_weight)} kg`;
-          const sub = item.is_cardio
+            : item.is_timed
+              ? seconds(item.last_time || 0)
+              : `${formatNumber(item.last_weight)} kg`;
+          const sub = item.is_timed
+            ? item.last_time === item.best_time
+              ? "recorde"
+              : `recorde ${seconds(item.best_time || 0)}`
+            : item.is_cardio
             ? item.last_distance
               ? `${item.last_duration} min`
               : item.last_duration === item.best_duration
@@ -125,7 +134,7 @@ export default function ProgressView() {
 }
 
 function ProgressSheet({ exerciseId, onClose }: { exerciseId: number | null; onClose: () => void }) {
-  const [detail, setDetail] = useState<ProgressDetail | CardioProgressDetail | null>(null);
+  const [detail, setDetail] = useState<ProgressDetail | CardioProgressDetail | TimedProgressDetail | null>(null);
 
   useEffect(() => {
     setDetail(null);
@@ -144,6 +153,8 @@ function ProgressSheet({ exerciseId, onClose }: { exerciseId: number | null; onC
         <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 24, gap: 14 }}>
           {detail.exercise.is_cardio ? (
             <CardioDetail detail={detail as CardioProgressDetail} />
+          ) : detail.exercise.is_timed ? (
+            <TimedDetail detail={detail as TimedProgressDetail} />
           ) : (
             <StrengthDetail detail={detail as ProgressDetail} />
           )}
@@ -182,6 +193,7 @@ function StrengthDetail({ detail }: { detail: ProgressDetail }) {
       <SegmentedControl
         value={metric}
         onChange={setMetric}
+        style={{ marginHorizontal: 0, marginBottom: 0 }}
         options={[
           { value: "weight", label: "Carga" },
           { value: "est", label: "Força est." },
@@ -203,6 +215,58 @@ function StrengthDetail({ detail }: { detail: ProgressDetail }) {
           <Text style={styles.sessionDate}>{longDate(p.date)}</Text>
           <Text style={styles.sessionSets}>
             {p.sets.map((s) => `${formatNumber(s.weight)}×${s.reps}`).join("  ·  ")}
+          </Text>
+        </View>
+      ))}
+    </>
+  );
+}
+
+/** Isometria (prancha, L-sit...): melhor tempo segurando em cada treino. */
+function TimedDetail({ detail }: { detail: TimedProgressDetail }) {
+  const [metric, setMetric] = useState<"best" | "total">("best");
+  const points = useMemo(
+    () => detail.points.map((p) => ({ label: shortDate(p.date), value: metric === "best" ? p.best_time : p.total_time })),
+    [detail, metric],
+  );
+  const record = detail.record;
+
+  return (
+    <>
+      {!!detail.suggestion && (
+        <View style={styles.suggestion}>
+          <Ionicons name="arrow-up-circle" size={22} color={colors.accent} />
+          <Text style={styles.suggestionText}>{detail.suggestion}</Text>
+        </View>
+      )}
+
+      <View style={styles.stats}>
+        <Stat label="Recorde" value={record ? seconds(record.seconds) : "—"} />
+        <Stat label="Carga extra" value={record?.weight ? `${formatNumber(record.weight)} kg` : "—"} />
+        <Stat label="Treinos" value={String(detail.points.length)} />
+      </View>
+
+      <SegmentedControl
+        value={metric}
+        onChange={setMetric}
+        style={{ marginHorizontal: 0, marginBottom: 0 }}
+        options={[
+          { value: "best", label: "Melhor série" },
+          { value: "total", label: "Tempo total" },
+        ]}
+      />
+      {points.length > 1 ? (
+        <LineChart points={points} format={seconds} />
+      ) : (
+        <Text style={styles.hint}>Faça mais um treino com esse exercício para ver a linha de evolução.</Text>
+      )}
+
+      <Text style={styles.sectionTitle}>Treinos</Text>
+      {[...detail.points].reverse().map((p) => (
+        <View key={p.date} style={styles.session}>
+          <Text style={styles.sessionDate}>{longDate(p.date)}</Text>
+          <Text style={styles.sessionSets}>
+            {p.sets.map((s) => (s.weight ? `${seconds(s.seconds)} +${formatNumber(s.weight)}kg` : seconds(s.seconds))).join("  ·  ")}
           </Text>
         </View>
       ))}
@@ -244,6 +308,7 @@ function CardioDetail({ detail }: { detail: CardioProgressDetail }) {
         <SegmentedControl
           value={metric}
           onChange={setMetric}
+          style={{ marginHorizontal: 0, marginBottom: 0 }}
           options={[
             { value: "distance", label: "Distância" },
             { value: "duration", label: "Tempo" },

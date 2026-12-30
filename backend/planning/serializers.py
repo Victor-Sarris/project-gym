@@ -9,12 +9,13 @@ class ExerciseLibrarySerializer(serializers.ModelSerializer):
     # Criado pela própria pessoa (pode apagar)
     is_custom = serializers.SerializerMethodField()
     is_cardio = serializers.BooleanField(read_only=True)
+    is_timed = serializers.BooleanField(read_only=True)
 
     class Meta:
         model = Exercise
         fields = [
             'id', 'name', 'primary_muscle', 'secondary_muscles', 'equipment', 'category',
-            'description', 'demonstration_url', 'is_custom', 'is_cardio',
+            'description', 'demonstration_url', 'is_custom', 'is_cardio', 'is_timed',
         ]
 
     def get_demonstration_url(self, obj):
@@ -29,6 +30,7 @@ class PlannedExerciseSerializer(serializers.ModelSerializer):
     exercise = serializers.PrimaryKeyRelatedField(queryset=Exercise.objects.filter(is_active=True))
     is_custom = serializers.SerializerMethodField()
     is_cardio = serializers.BooleanField(source='exercise.is_cardio', read_only=True)
+    is_timed = serializers.BooleanField(source='exercise.is_timed', read_only=True)
 
     name = serializers.CharField(source='exercise.name', read_only=True)
     muscleGroup = serializers.CharField(source='exercise.primary_muscle', read_only=True)
@@ -51,7 +53,7 @@ class PlannedExerciseSerializer(serializers.ModelSerializer):
     class Meta:
         model = PlannedExercise
         fields = [
-            'id', 'exercise', 'name', 'muscleGroup', 'secondary_muscles', 'is_custom', 'is_cardio', 'sets', 'reps',
+            'id', 'exercise', 'name', 'muscleGroup', 'secondary_muscles', 'is_custom', 'is_cardio', 'is_timed', 'sets', 'reps',
             'weight', 'restTime', 'duration_minutes', 'distance_km', 'equipment', 'category', 'description', 'notes',
             'demonstration_url', 'order', 'day_of_week'
         ]
