@@ -1,0 +1,21 @@
+{
+  "versao": 1,
+  "fonte": "Exercícios que não existem no Everkinetic, escritos para o Project Gym. Os GIFs deles (mesmo nome do id em static/exercises/gifs/) são desenhos próprios do app.",
+  "exercicios": [
+    {
+      "id": "barbell-hip-thrust",
+      "nome": "Elevação pélvica com barra",
+      "grupo": "Glúteos",
+      "secundarios": ["Posterior de coxa", "Quadríceps", "Adutores"],
+      "equipamento": "Barra",
+      "categoria": "Composto",
+      "passos": [
+        "Sente no chão com a parte de baixo das escápulas apoiada na borda de um banco firme.",
+        "Coloque a barra sobre o quadril (de preferência com uma espuma na barra) e segure com as duas mãos.",
+        "Apoie os pés no chão, na largura do quadril, com os joelhos dobrados.",
+        "Empurre o chão com os calcanhares e suba o quadril até o tronco ficar alinhado com as coxas e as canelas ficarem em pé.",
+        "No alto, aperte bem os glúteos, com o queixo para dentro e sem arquear a lombar. Desça devagar."
+      ]
+    }
+  ]
+}

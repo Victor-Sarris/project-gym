@@ -1,6 +1,6 @@
 # Project Gym
 
-App de treino: monte a semana de treinos com uma biblioteca de 125 exercícios de musculação (com GIF e passo a passo)
+App de treino: monte a semana de treinos com uma biblioteca de 126 exercícios de musculação (com GIF e passo a passo)
 e 12 de cardio (corrida, bicicleta, natação, remo, corda...),
 registre os dias treinados e veja no mapa muscular o que já foi trabalhado.
 

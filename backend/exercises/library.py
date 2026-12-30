@@ -1,6 +1,8 @@
-"""Biblioteca de exercícios que vem com o app (exercises/data/biblioteca.json).
+"""Biblioteca de exercícios que vem com o app.
 
-Ilustrações e instruções adaptadas do Everkinetic (CC BY-SA 4.0).
+- data/biblioteca.json: ilustrações e instruções adaptadas do Everkinetic (CC BY-SA 4.0)
+- data/cardio.json: cardio, com ícones desenhados pelo app
+- data/extras.json: exercícios que o Everkinetic não tem (ex.: elevação pélvica), com GIF próprio
 Veja CREDITOS.md na raiz do projeto.
 """
 import json
@@ -14,6 +16,8 @@ from muscle_map.muscles import strip_accents
 DATA_FILE = Path(__file__).with_name('data') / 'biblioteca.json'
 # Cardio (corrida, bicicleta, natação...): sem GIF, o app desenha um ícone ("icon:<nome>")
 CARDIO_FILE = Path(__file__).with_name('data') / 'cardio.json'
+# Exercícios que faltavam no Everkinetic, com GIF desenhado para o app
+EXTRA_FILE = Path(__file__).with_name('data') / 'extras.json'
 GIF_PATH = 'exercises/gifs/{}.gif'
 
 # Nomes que já existiam no app (cadastrados à mão) -> exercício da biblioteca.
@@ -27,6 +31,8 @@ ALIASES = {
     'puxada alta': 'wide-grip-lat-pull-down',
     'agachamento': 'barbell-squat',
     'agachamento livre': 'barbell-squat',
+    'elevacao pelvica': 'barbell-hip-thrust',
+    'hip thrust': 'barbell-hip-thrust',
     'rosca direta': 'biceps-curls-with-barbell',
     'triceps testa': 'lying-triceps-press-with-barbell',
     'elevacao lateral': 'lateral-dumbbell-raises',
@@ -43,7 +49,7 @@ def normalize(text):
 
 def load_entries():
     entries = []
-    for path in (DATA_FILE, CARDIO_FILE):
+    for path in (DATA_FILE, EXTRA_FILE, CARDIO_FILE):
         with open(path, encoding='utf-8') as f:
             entries += json.load(f)['exercicios']
     return entries

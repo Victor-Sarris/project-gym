@@ -25,3 +25,10 @@ licença MIT, (c) 2022 ELABBASSI Hicham.
 
 Os exercícios de cardio (`backend/exercises/data/cardio.json`) e os ícones deles
 (`frontend/src/components/CardioIcon.tsx`) foram feitos para o Project Gym e seguem a licença do resto do código.
+
+## Exercícios extras
+
+Exercícios que o Everkinetic não tem, como a elevação pélvica com barra
+(`backend/exercises/data/extras.json`), e os GIFs deles (por exemplo
+`backend/exercises/static/exercises/gifs/barbell-hip-thrust.gif`) foram feitos para o Project Gym
+e seguem a licença do resto do código, não a CC BY-SA.
