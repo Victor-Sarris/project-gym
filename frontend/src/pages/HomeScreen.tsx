@@ -13,6 +13,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import Avatar from "../components/Avatar";
 import BottomSheet from "../components/BottomSheet";
+import MuscleFocus from "../components/MuscleFocus";
 import MuscleMap from "../components/MuscleMap";
 import { STATUS_COLORS } from "../components/muscleMap.data";
 import { Button, OfflineNotice, Stepper, textStyles, useBottomSpace, useToast } from "../components/ui";
@@ -439,6 +440,9 @@ export default function HomeScreen({
 
         {selectedMuscle && (
           <View style={styles.muscleCard}>
+            {/* Zoom no músculo tocado */}
+            <MuscleFocus group={selectedMuscleId} sex={user?.sex ?? "M"} style={{ marginBottom: 14 }} />
+            <View style={styles.muscleInfo}>
             <View style={{ flex: 1 }}>
               <Text style={styles.muscleTitle}>{selectedMuscle.name}</Text>
               <Text style={styles.muscleLine}>Último treino: {selectedMuscle.lastTrained}</Text>
@@ -456,6 +460,7 @@ export default function HomeScreen({
                 onPress={() => onOpenPlanner({ muscle: MUSCLE_KEY_TO_GROUP[selectedMuscleId] })}
               />
             )}
+            </View>
           </View>
         )}
       </ScrollView>
@@ -611,11 +616,9 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     borderWidth: 1,
     borderColor: colors.border,
-    padding: 16,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
+    padding: 12,
   },
+  muscleInfo: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 4, paddingBottom: 4 },
   muscleTitle: { color: colors.text, fontSize: 17, fontWeight: "800", marginBottom: 4 },
   muscleLine: { color: colors.textMuted, fontSize: 14 },
   muscleLineFaint: { color: colors.textFaint, fontSize: 13, marginTop: 2 },

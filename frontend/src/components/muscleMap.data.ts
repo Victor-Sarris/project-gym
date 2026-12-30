@@ -53,14 +53,18 @@ export const BODY_COLORS = {
   part: "#333333", // cabeça, mãos, pés, joelhos
   outline: "#000000",
   muscleLine: "#161616",
-  selected: "#F2F2F2",
+  selected: "#A3FF47", // contorno do músculo tocado: o verde-limão do app
 };
 
+// Verdes do tema do app: treinado bem visível, recuperando mais apagado
 export const STATUS_COLORS: Record<MuscleStatus, string> = {
   untrained: "#2A2A2A",
-  recovering: "#4E2622",
-  trained: "#8A2A21",
+  recovering: "#2E4F1C",
+  trained: "#58A02B",
 };
+
+/** Músculo em destaque na vista de perto (aparece ao tocar no mapa) */
+export const FOCUS_COLOR = "#58A02B";
 
 export interface BodyFigure {
   viewBox: string;
