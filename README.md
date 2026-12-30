@@ -30,8 +30,8 @@ CREDITOS.md              Licenças das ilustrações dos exercícios e do mapa m
 
 # Demonstração 📸
 
-## ![alt text](<Screenshot_20261230_094538_Project Gym.jpg>)
-
-## ![alt text](<Screenshot_20261230_094547_Project Gym.jpg>)
-
-![alt text](<Screenshot_20261230_094553_Project Gym.jpg>)
+<img width="1080" height="2221" alt="Screenshot_20261230_094538_Project Gym" src="https://github.com/user-attachments/assets/35e6fa55-0d2a-415a-852f-67ba6bae6870" />
+---
+<img width="1080" height="2221" alt="Screenshot_20261230_094547_Project Gym" src="https://github.com/user-attachments/assets/42ca3231-79e3-434b-8fdd-8f188fa9a52f" />
+---
+<img width="1080" height="2221" alt="Screenshot_20261230_094553_Project Gym" src="https://github.com/user-attachments/assets/d4c3d99a-6011-4466-8b81-d6de33b53095" />
