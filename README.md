@@ -33,8 +33,9 @@ CREDITOS.md              Licenças das ilustrações dos exercícios (Everkineti
 
 # Demonstração 📸
 
-## ![alt text](<Screenshot_20261230_094538_Project Gym.jpg>)
+<img width="200px" alt="Screenshot_20261230_094538_Project Gym" src="https://github.com/user-attachments/assets/1f7b71f6-5071-4129-a1ec-bb11fc99761b" />
 
-## ![alt text](<Screenshot_20261230_094547_Project Gym.jpg>)
+<img width="250px" alt="Screenshot_20261230_094547_Project Gym" src="https://github.com/user-attachments/assets/b40301e4-42b5-4418-8d8e-b97ef91cdc1f" />
 
-![alt text](<Screenshot_20261230_094553_Project Gym.jpg>)
+<img width="250px" alt="Screenshot_20261230_094553_Project Gym" src="https://github.com/user-attachments/assets/4dd16d91-b5fb-42b6-a85f-1fa9936633ae" />
+
